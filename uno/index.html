@@ -1,0 +1,1982 @@
+<meta charset="utf-8">
+<script src="../puente.js" data-juego="1" data-cat="cuenta"></script>
+<title>Cuento hasta el 30</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@600;800&display=swap">
+<script src="src/vendor/three.min.js"></script>
+<script src="src/vendor/GLTFLoader.js"></script>
+<script>/* sin internet: usa las copias locales de three.js */ if (!window.THREE) document.write('<script src="src/vendor/three.min.js"><\/script><script src="src/vendor/GLTFLoader.js"><\/script>');</script>
+<style>
+/* Layout: un escenario lógico de 1600×900 que se escala para caber en cualquier pantalla (letterbox). */
+:root {
+  --paper: #fff8ea;
+  --ink: #3b2a1f;
+  --berry: #4a2160;
+  --berry-soft: #8a5aa6;
+  --leaf: #6aa04a;
+  --wood: #a8743f;
+  --sun: #f4b63a;
+  --pink: #e9568a;
+  --sky: #cfe8f2;
+  --font-display: "Baloo 2", "Arial Rounded MT Bold", "Trebuchet MS", system-ui, sans-serif;
+  --font-body: "Nunito", "Segoe UI", system-ui, sans-serif;
+  color-scheme: light;
+}
+html, body { height: 100%; }
+body {
+  margin: 0; overflow: hidden; background: #b9dbe6; color: var(--ink);
+  font-family: var(--font-body); -webkit-user-select: none; user-select: none;
+  -webkit-touch-callout: none; touch-action: none;
+}
+#viewport { position: fixed; inset: 0; overflow: hidden;
+  background: linear-gradient(#cfe8f2, #e8f1d6 60%, #9fc873); }
+#stage { position: absolute; left: 0; top: 0; width: 1600px; height: 900px;
+  transform-origin: 0 0; overflow: hidden; border-radius: 6px; }
+.screen { position: absolute; inset: 0; }
+button { font-family: var(--font-display); cursor: pointer; border: 0; -webkit-tap-highlight-color: transparent; }
+button:focus-visible { outline: 6px solid #2f7de1; outline-offset: 4px; }
+
+/* ---------- INICIO ---------- */
+/* Inicio: la ilustración completa arriba (ampliada a los lados con su propio fondo difuminado) y el menú abajo */
+#home { background: #9fc27a; }
+#home-bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+/* Personajes de inicio: misma escala relativa que en el juego (Loky ≈45 % de Garín) */
+#home-cast { position: absolute; inset: 0; z-index: 1; pointer-events: none; }
+#home-cast .char { transform-origin: 50% 100%; }
+#home-title { position: absolute; top: 12px; left: 50%; transform: translateX(-50%); z-index: 2;
+  font: 800 76px/1 var(--font-display); color: #fff; letter-spacing: 3px; white-space: nowrap;
+  text-shadow: 0 5px 0 var(--berry), 0 10px 18px rgba(40,20,50,.35); margin: 0; }
+#menu { position: absolute; left: 24px; right: 24px; bottom: 12px; height: 200px; z-index: 2;
+  background: rgba(255,248,234,.96); border: 5px solid #d9b98a; border-radius: 34px;
+  box-shadow: 0 -4px 24px rgba(60,40,20,.22); display: grid;
+  grid-template-columns: auto auto auto; justify-content: space-between; gap: 24px; align-items: center; padding: 10px 30px; }
+.menu-group h2 { margin: 0 0 8px; font: 800 28px/1 var(--font-display); color: var(--berry); }
+.row { display: flex; gap: 14px; }
+.tile { width: 104px; display: flex; flex-direction: column; align-items: center; gap: 4px; background: none; padding: 0; position: relative; }
+.tile .face { box-sizing: content-box; width: 96px; height: 96px; border-radius: 50%; border: 6px solid #fff;
+  background-image: url(assets/grupo.webp); background-repeat: no-repeat;
+  box-shadow: 0 4px 0 #d9b98a; transition: transform .2s; }
+.tile span { font: 800 26px/1 var(--font-display); color: var(--ink); }
+.tile[aria-pressed="true"] .face { border-color: var(--pink); transform: scale(1.08); box-shadow: 0 0 0 6px #ffd0e0, 0 4px 0 #d9b98a; }
+.qty { width: 100px; height: 120px; border-radius: 26px; background: #fff; border: 5px solid #e7d3b2;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; color: var(--ink); transition: transform .15s; }
+.qty b { font: 800 50px/0.9 var(--font-display); }
+.qty small { font: 800 20px/1 var(--font-body); color: #8b6a48; }
+.qty .dots { display: grid; grid-template-columns: repeat(5, 8px); gap: 3px; margin-top: 4px; }
+.qty .dots i { width: 8px; height: 8px; border-radius: 50%; background: var(--berry-soft); }
+.qty[aria-pressed="true"] { border-color: var(--pink); background: #fff0f5; transform: translateY(-6px); }
+.qty-row { display: grid; grid-template-columns: repeat(6, 100px); gap: 12px; }
+#play { width: 164px; height: 164px; border-radius: 50%; background: var(--leaf); color: #fff;
+  font: 800 40px/1 var(--font-display); box-shadow: 0 10px 0 #4a7a31; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; transition: transform .15s, filter .2s; }
+#play svg { width: 60px; height: 60px; }
+#play:disabled { filter: grayscale(1) opacity(.45); box-shadow: 0 10px 0 #888; cursor: default; }
+#play:not(:disabled) { animation: breathe 1.6s ease-in-out infinite; }
+@keyframes breathe { 50% { transform: scale(1.06); } }
+
+/* ---------- JUEGO ---------- */
+#bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.bfly { position: absolute; left: var(--x); top: var(--y); width: 44px; height: 33px; overflow: visible; animation: flutterPath var(--d) ease-in-out infinite; }
+.bfly .wing { transform-origin: 20px 15px; animation: flap .22s ease-in-out infinite alternate; }
+@keyframes flap { to { transform: scaleX(.25); } }
+@keyframes flutterPath { 0%, 100% { translate: 0 0; } 25% { translate: 120px -40px; } 50% { translate: 40px 30px; } 75% { translate: -110px -20px; } }
+/* ---- Personajes animados por malla deformable (src/puppet.js) ---- */
+.char { position: absolute; left: 0; top: 0; }
+.char canvas { position: absolute; pointer-events: none; }
+.char .ov { position: absolute; left: 0; top: 0; pointer-events: none; }
+.shadow { position: absolute; left: 14%; right: 14%; bottom: -2.2%; height: 5%; border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(70,55,30,.38), rgba(70,55,30,0)); }
+#loky { width: 143px; height: 265px; z-index: 9; }
+.lid i { position: absolute; inset: 0; display: block; background: rgb(141,106,120);
+  border-radius: 50% 50% 46% 46% / 62% 62% 38% 38%; border-bottom: 2.5px solid #2a1630; transform: scaleY(0); transform-origin: 50% 0; }
+.mouth svg { display: block; width: 100%; height: 100%; opacity: 0; }
+
+#bubble { position: absolute; left: 700px; top: 150px; width: 560px; padding: 20px 26px; z-index: 7; pointer-events: none;
+  background: #fff; border-radius: 30px; border: 5px solid #e3cfa9;
+  font: 800 34px/1.2 var(--font-display); color: var(--ink); box-shadow: 0 8px 20px rgba(60,40,20,.15);
+  opacity: 0; transform: scale(.6); transform-origin: 100% 100%; transition: opacity .3s, transform .3s; }
+#bubble::before { content: ""; position: absolute; right: -26px; bottom: 26px; border: 16px solid transparent; border-left: 26px solid #e3cfa9; }
+#bubble.show { opacity: 1; transform: scale(1); }
+#bubble em { font-style: normal; color: var(--berry); }
+
+/* Contenedor (canasta, librero o círculo): parte trasera debajo de los objetos y frente encima */
+#cont-back, #cont-front { position: absolute; inset: 0; pointer-events: none; }
+#cont-back svg, #cont-front svg { position: absolute; overflow: visible; }
+#cont-back { z-index: 2; }
+#objects { position: absolute; inset: 0; z-index: 3; }
+#cont-front { z-index: 4; }
+#cont-glow { position: absolute; border-radius: 50%; z-index: 1;
+  background: radial-gradient(closest-side, rgba(255,240,170,.85), rgba(255,240,170,0)); opacity: 0; transition: opacity .2s; pointer-events: none; }
+#cont-glow.on { opacity: 1; }
+
+/* Ambientes animados por escenario */
+.ambient { position: absolute; inset: 0; pointer-events: none; z-index: 1; display: none; overflow: hidden; }
+#game[data-ambient="butterflies"] #butterflies, #game[data-ambient="bubbles"] #bubbles, #game[data-ambient="motes"] #motes { display: block; }
+#bubbles i { position: absolute; bottom: -40px; left: var(--x); width: var(--s); height: var(--s); border-radius: 50%;
+  border: 2px solid rgba(255,255,255,.75); background: radial-gradient(circle at 35% 30%, rgba(255,255,255,.8) 0 18%, rgba(255,255,255,.12) 40%, rgba(255,255,255,.05));
+  animation: rise var(--d) linear infinite; animation-delay: var(--w); }
+@keyframes rise { to { transform: translate(var(--sway), -980px); } }
+#motes i { position: absolute; left: var(--x); top: var(--y); width: 7px; height: 7px; border-radius: 50%; background: rgba(255,236,170,.9);
+  box-shadow: 0 0 10px 3px rgba(255,226,140,.6); animation: drift var(--d) ease-in-out infinite alternate; animation-delay: var(--w); }
+@keyframes drift { from { transform: translate(0, 0); opacity: .2; } to { transform: translate(40px, -60px); opacity: .95; } }
+
+.obj { position: absolute; left: 0; top: 0; touch-action: none; cursor: grab;
+  transition: transform .45s cubic-bezier(.3,1.4,.5,1), width .35s, height .35s; }
+.obj svg { position: absolute; inset: 11%; width: 78%; height: 78%; overflow: visible;
+  filter: drop-shadow(0 4px 2px rgba(50,30,40,.25)); }
+.obj.float svg { animation: float 2.2s ease-in-out infinite; }
+@keyframes float { 50% { transform: translateY(-7px) rotate(3deg); } }
+.obj.dragging { transition: none; cursor: grabbing; z-index: 50; }
+.obj.dragging svg { animation: none; transform: scale(1.12); filter: drop-shadow(0 14px 8px rgba(50,30,40,.3)); }
+.obj.placed { cursor: default; pointer-events: none; }
+.obj.placed svg { animation: none; inset: 0; width: 100%; height: 100%; }
+.obj.appear { animation: appear .5s cubic-bezier(.3,1.6,.5,1) both; }
+@keyframes appear { from { opacity: 0; scale: .2; } }
+
+#number { position: absolute; left: 250px; top: 230px; z-index: 6; pointer-events: none;
+  font: 800 210px/1 var(--font-display); color: var(--pink); -webkit-text-stroke: 8px #fff; paint-order: stroke fill;
+  text-shadow: 0 10px 0 rgba(60,30,60,.25); translate: -50% -50%; scale: 0; }
+#number.pop { animation: pop .55s cubic-bezier(.3,1.7,.5,1) forwards; }
+@keyframes pop { 0% { scale: 0; rotate: -12deg; } 100% { scale: 1; rotate: 0deg; } }
+
+#counter-hud { position: absolute; right: 26px; top: 22px; z-index: 7; display: flex; gap: 10px; align-items: center;
+  background: rgba(255,248,234,.92); border: 4px solid #e3cfa9; border-radius: 26px; padding: 8px 18px; font: 800 34px/1 var(--font-display); color: var(--berry); }
+#counter-hud svg { width: 40px; height: 40px; overflow: visible; }
+.round-btn { position: absolute; z-index: 8; width: 92px; height: 92px; border-radius: 50%;
+  background: rgba(255,248,234,.94); border: 4px solid #e3cfa9; color: var(--wood); display: grid; place-items: center; box-shadow: 0 5px 0 #d9b98a; }
+.round-btn svg { width: 50px; height: 50px; }
+#btn-home { left: 24px; top: 20px; }
+#btn-repeat { left: 132px; top: 20px; }
+#halo { position: absolute; left: 800px; top: 740px; width: 520px; height: 520px; translate: -50% -50%; border-radius: 50%; z-index: 8;
+  background: radial-gradient(closest-side, rgba(255,246,190,.95), rgba(255,220,120,.35) 60%, rgba(255,220,120,0)); opacity: 0; scale: .4; transition: opacity .5s, scale .6s; pointer-events: none; }
+#halo.on { opacity: 1; scale: 1; }
+
+#congrats { position: absolute; left: 50%; top: 120px; translate: -50% 0; z-index: 11; margin: 0; white-space: nowrap;
+  font: 800 118px/1 var(--font-display); -webkit-text-stroke: 10px #fff; paint-order: stroke fill; letter-spacing: 2px;
+  text-shadow: 0 10px 0 rgba(60,30,60,.25); display: none; }
+#congrats.on { display: block; animation: flash 1.6s steps(1) infinite, popIn .6s cubic-bezier(.3,1.6,.5,1); }
+@keyframes flash { 0% { color: #f2b632; } 25% { color: #e9568a; } 50% { color: #22b3b0; } 75% { color: #8a4fd0; } }
+@keyframes popIn { from { scale: .2; } }
+#confetti { position: absolute; inset: 0; z-index: 10; pointer-events: none; }
+#end-actions { position: absolute; left: 50%; bottom: 40px; translate: -50% 0; z-index: 12; display: none; gap: 40px; }
+#end-actions.on { display: flex; animation: popIn .5s cubic-bezier(.3,1.6,.5,1); }
+.big-btn { display: flex; align-items: center; gap: 14px; padding: 18px 36px 18px 26px; border-radius: 60px; font: 800 40px/1 var(--font-display); color: #fff; }
+.big-btn svg { width: 56px; height: 56px; }
+#again { background: var(--leaf); box-shadow: 0 8px 0 #4a7a31; }
+#to-menu { background: var(--berry-soft); box-shadow: 0 8px 0 #5d3678; }
+
+#rotate-hint { position: fixed; inset: 0; z-index: 100; display: none; place-items: center; text-align: center;
+  background: rgba(59,42,31,.82); color: #fff; font: 800 26px/1.3 var(--font-display);
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+#rotate-hint.on { display: grid; }
+#rotate-hint svg { width: 110px; height: 110px; animation: tilt 1.6s ease-in-out infinite; }
+@keyframes tilt { 50% { transform: rotate(-90deg); } }
+#rotate-hint button { margin-top: 18px; padding: 12px 28px; border-radius: 40px; background: #fff; color: var(--ink); font-size: 24px; }
+
+@media (prefers-reduced-motion: reduce) {
+  #congrats.on { animation-duration: 3.2s, .6s; }
+  .obj.float svg, #play:not(:disabled) { animation: none; }
+}
+/* Mate Fam */
+#home-title { top: 8px; padding: 0 60px; font-size: 64px; line-height: 96px; letter-spacing: 3px; color: #ffe14d;
+  background: var(--berry); border: 6px solid #fff; border-radius: 60px; box-shadow: 0 8px 0 #2a0f3a, 0 14px 24px rgba(40,20,50,.45);
+  text-shadow: 0 4px 0 #1d0828; }
+</style>
+
+<!-- Sprites SVG compartidos (objetos a contar) -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <radialGradient id="drupe" cx="35%" cy="30%" r="70%">
+      <stop offset="0" stop-color="#7a4a95"/><stop offset=".55" stop-color="#3f1a55"/><stop offset="1" stop-color="#24102f"/>
+    </radialGradient>
+    <radialGradient id="petal" cx="50%" cy="80%" r="80%">
+      <stop offset="0" stop-color="#fff2f6"/><stop offset=".6" stop-color="#f6a3c0"/><stop offset="1" stop-color="#e9568a"/>
+    </radialGradient>
+    <symbol id="mora" viewBox="0 0 100 100">
+      <path d="M50 18 C40 4 26 8 22 14 C34 14 42 18 50 22 C58 18 66 14 78 14 C74 8 60 4 50 18Z" fill="#6aa04a" stroke="#3d6b2a" stroke-width="2"/>
+      <path d="M50 22 L52 4" stroke="#5b7f35" stroke-width="5" stroke-linecap="round"/>
+      <g stroke="#1d0b26" stroke-width="1.6" fill="url(#drupe)">
+        <circle cx="50" cy="88" r="10"/><circle cx="38" cy="80" r="11"/><circle cx="62" cy="80" r="11"/>
+        <circle cx="27" cy="65" r="11"/><circle cx="50" cy="70" r="12"/><circle cx="73" cy="65" r="11"/>
+        <circle cx="38" cy="56" r="12"/><circle cx="62" cy="56" r="12"/>
+        <circle cx="26" cy="44" r="10.5"/><circle cx="50" cy="44" r="12"/><circle cx="74" cy="44" r="10.5"/>
+        <circle cx="38" cy="32" r="10.5"/><circle cx="62" cy="32" r="10.5"/><circle cx="50" cy="26" r="9"/>
+      </g>
+      <g fill="#fff" opacity=".7">
+        <circle cx="34" cy="52" r="2.6"/><circle cx="46" cy="40" r="2.6"/><circle cx="58" cy="52" r="2.6"/><circle cx="46" cy="66" r="2.6"/>
+        <circle cx="34" cy="76" r="2.2"/><circle cx="58" cy="76" r="2.2"/><circle cx="23" cy="61" r="2.2"/><circle cx="69" cy="61" r="2.2"/>
+        <circle cx="35" cy="28" r="2"/><circle cx="59" cy="28" r="2"/><circle cx="70" cy="40" r="2"/><circle cx="23" cy="40" r="2"/>
+      </g>
+    </symbol>
+    <symbol id="bfly" viewBox="0 0 40 30">
+      <g class="wing"><path d="M20 15 C12 0 0 2 3 12 C5 18 14 18 20 15Z" fill="var(--c)" stroke="#5a4a6a" stroke-width="1.4"/><path d="M20 15 C12 22 6 28 10 29 C15 30 19 22 20 15Z" fill="var(--c)" stroke="#5a4a6a" stroke-width="1.4" opacity=".85"/></g>
+      <g class="wing r"><path d="M20 15 C28 0 40 2 37 12 C35 18 26 18 20 15Z" fill="var(--c)" stroke="#5a4a6a" stroke-width="1.4"/><path d="M20 15 C28 22 34 28 30 29 C25 30 21 22 20 15Z" fill="var(--c)" stroke="#5a4a6a" stroke-width="1.4" opacity=".85"/></g>
+      <path d="M20 8 V24" stroke="#4a3a4a" stroke-width="2.4" stroke-linecap="round"/>
+    </symbol>
+    <symbol id="flor" viewBox="0 0 100 100">
+      <path d="M50 60 Q48 82 52 98" stroke="#5b8f3a" stroke-width="6" fill="none" stroke-linecap="round"/>
+      <path d="M51 84 C62 74 76 76 80 80 C72 88 60 90 51 84Z" fill="#7cb356" stroke="#3d6b2a" stroke-width="2"/>
+      <g stroke="#b83a6a" stroke-width="2" fill="url(#petal)">
+        <ellipse cx="50" cy="20" rx="15" ry="20"/>
+        <ellipse cx="50" cy="20" rx="15" ry="20" transform="rotate(72 50 45)"/>
+        <ellipse cx="50" cy="20" rx="15" ry="20" transform="rotate(144 50 45)"/>
+        <ellipse cx="50" cy="20" rx="15" ry="20" transform="rotate(216 50 45)"/>
+        <ellipse cx="50" cy="20" rx="15" ry="20" transform="rotate(288 50 45)"/>
+      </g>
+      <circle cx="50" cy="45" r="12" fill="#f4c23a" stroke="#c98a12" stroke-width="2"/>
+      <g fill="#c98a12"><circle cx="46" cy="42" r="1.8"/><circle cx="54" cy="43" r="1.8"/><circle cx="50" cy="49" r="1.8"/></g>
+    </symbol>
+
+    <radialGradient id="ballG" cx="35%" cy="30%" r="75%"><stop offset="0" stop-color="#fff" stop-opacity=".7"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/></radialGradient>
+    <linearGradient id="shellG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe3d3"/><stop offset=".6" stop-color="#f7a98f"/><stop offset="1" stop-color="#e2806a"/></linearGradient>
+    <linearGradient id="glassG" x1="0" x2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".5" stop-color="#f2f6fa"/><stop offset="1" stop-color="#d9e4ee"/></linearGradient>
+    <symbol id="libro" viewBox="0 0 100 100">
+      <path d="M32 8 h40 a4 4 0 0 1 4 4 v78 a4 4 0 0 1 -4 4 h-40Z" fill="#fff8e6" stroke="#5b3a20" stroke-width="2"/>
+      <path d="M72 14 v74 M68 12 v78" stroke="#d8c8a4" stroke-width="1.5"/>
+      <path d="M27 5 h40 a4 4 0 0 1 4 4 v80 a4 4 0 0 1 -4 4 h-40 a5 5 0 0 1 -5 -5 v-78 a5 5 0 0 1 5 -5Z" fill="currentColor" stroke="#3b2a1f" stroke-width="2.5"/>
+      <rect x="22" y="5" width="9" height="88" rx="4" fill="#000" opacity=".2"/>
+      <rect x="36" y="20" width="28" height="18" rx="3" fill="#fff6dd" stroke="#3b2a1f" stroke-width="1.5"/>
+      <path d="M40 27 h20 M40 32 h14" stroke="#8a6a48" stroke-width="2.2" stroke-linecap="round"/>
+      <path d="M31 70 h38 M31 77 h38" stroke="#ffe08a" stroke-width="3"/>
+      <path d="M62 10 v74" stroke="#fff" stroke-width="2.5" opacity=".3"/>
+    </symbol>
+    <symbol id="pelota" viewBox="0 0 100 100">
+      <circle cx="50" cy="52" r="42" fill="#fff6e8" stroke="#3b2a1f" stroke-width="2.5"/>
+      <path d="M50 10 C30 30 30 74 50 94 C36 90 12 74 8.5 52 C12 30 30 14 50 10Z" fill="#e9483b"/>
+      <path d="M50 10 C70 30 70 74 50 94 C64 90 88 74 91.5 52 C88 30 70 14 50 10Z" fill="#2f86d6"/>
+      <path d="M50 10 C42 30 42 74 50 94 C58 74 58 30 50 10Z" fill="#f6c63b"/>
+      <circle cx="50" cy="52" r="42" fill="url(#ballG)" stroke="#3b2a1f" stroke-width="2.5"/>
+      <circle cx="50" cy="12" r="5" fill="#fff" stroke="#3b2a1f" stroke-width="2"/>
+    </symbol>
+    <symbol id="osito" viewBox="0 0 100 100">
+      <g stroke="#5a3418" stroke-width="2.4">
+        <circle cx="26" cy="20" r="11" fill="#b77a45"/><circle cx="74" cy="20" r="11" fill="#b77a45"/>
+        <ellipse cx="50" cy="76" rx="27" ry="22" fill="#b77a45"/>
+        <circle cx="27" cy="88" r="9" fill="#b77a45"/><circle cx="73" cy="88" r="9" fill="#b77a45"/>
+        <circle cx="22" cy="66" r="8" fill="#b77a45"/><circle cx="78" cy="66" r="8" fill="#b77a45"/>
+        <circle cx="50" cy="38" r="26" fill="#c48a52"/>
+        <ellipse cx="50" cy="48" rx="12" ry="9" fill="#ecd2ae"/>
+      </g>
+      <circle cx="26" cy="20" r="5" fill="#ecd2ae"/><circle cx="74" cy="20" r="5" fill="#ecd2ae"/>
+      <ellipse cx="50" cy="78" rx="14" ry="12" fill="#ecd2ae"/>
+      <circle cx="40" cy="34" r="3.4" fill="#2b1a10"/><circle cx="60" cy="34" r="3.4" fill="#2b1a10"/>
+      <ellipse cx="50" cy="44" rx="4.5" ry="3.2" fill="#2b1a10"/><path d="M45 51 Q50 55 55 51" stroke="#2b1a10" stroke-width="2" fill="none" stroke-linecap="round"/>
+      <path d="M38 60 L50 64 L62 60 L62 70 L50 66 L38 70Z" fill="#e2433b" stroke="#8a1f18" stroke-width="1.6"/>
+    </symbol>
+    <symbol id="cubo" viewBox="0 0 100 100">
+      <path d="M14 30 L50 14 L86 30 L50 46Z" fill="#ffd257" stroke="#3b2a1f" stroke-width="2.5" stroke-linejoin="round"/>
+      <path d="M14 30 L50 46 V92 L14 76Z" fill="#3c9a5b" stroke="#3b2a1f" stroke-width="2.5" stroke-linejoin="round"/>
+      <path d="M86 30 L50 46 V92 L86 76Z" fill="#e2583b" stroke="#3b2a1f" stroke-width="2.5" stroke-linejoin="round"/>
+      <text x="68" y="72" text-anchor="middle" font-family="Baloo 2, Arial Rounded MT Bold, sans-serif" font-weight="800" font-size="28" fill="#fff" transform="skewY(-24) translate(0 30)">A</text>
+      <text x="32" y="58" text-anchor="middle" font-family="Baloo 2, Arial Rounded MT Bold, sans-serif" font-weight="800" font-size="26" fill="#fff" transform="skewY(24) translate(0 -14)">1</text>
+    </symbol>
+    <symbol id="huella" viewBox="0 0 100 100">
+      <g fill="#c98b45" stroke="#6e4319" stroke-width="2.6">
+        <path d="M50 46 C66 46 82 60 80 76 C78 90 64 92 50 88 C36 92 22 90 20 76 C18 60 34 46 50 46Z"/>
+        <ellipse cx="20" cy="40" rx="10" ry="13" transform="rotate(-24 20 40)"/>
+        <ellipse cx="38" cy="22" rx="10" ry="14" transform="rotate(-8 38 22)"/>
+        <ellipse cx="62" cy="22" rx="10" ry="14" transform="rotate(8 62 22)"/>
+        <ellipse cx="80" cy="40" rx="10" ry="13" transform="rotate(24 80 40)"/>
+      </g>
+      <g fill="#e8b878" opacity=".85"><ellipse cx="44" cy="62" rx="12" ry="7"/><ellipse cx="36" cy="18" rx="4" ry="5"/><ellipse cx="60" cy="18" rx="4" ry="5"/><ellipse cx="17" cy="36" rx="3.5" ry="4.5"/><ellipse cx="77" cy="36" rx="3.5" ry="4.5"/></g>
+    </symbol>
+    <symbol id="leche" viewBox="0 0 100 100">
+      <rect x="36" y="4" width="28" height="12" rx="4" fill="#3a86d1" stroke="#1f4f80" stroke-width="2.4"/>
+      <path d="M39 16 h22 v10 c0 6 14 12 14 24 v38 a8 8 0 0 1 -8 8 h-34 a8 8 0 0 1 -8 -8 v-38 c0 -12 14 -18 14 -24Z" fill="url(#glassG)" stroke="#5c6f82" stroke-width="2.6"/>
+      <path d="M29 46 h42 v42 a6 6 0 0 1 -6 6 h-30 a6 6 0 0 1 -6 -6Z" fill="#ffffff"/>
+      <rect x="30" y="54" width="40" height="26" rx="5" fill="#ffe9a8" stroke="#c99a2e" stroke-width="1.8"/>
+      <text x="50" y="72" text-anchor="middle" font-family="Baloo 2, Arial Rounded MT Bold, sans-serif" font-weight="800" font-size="13" fill="#2f6aa8">LECHE</text>
+      <path d="M33 30 c-2 8 -4 12 -4 20 v34" stroke="#fff" stroke-width="3" fill="none" opacity=".8" stroke-linecap="round"/>
+    </symbol>
+    <symbol id="concha" viewBox="0 0 100 100">
+      <path d="M50 88 C30 88 8 66 10 42 C12 22 30 10 50 10 C70 10 88 22 90 42 C92 66 70 88 50 88Z" fill="url(#shellG)" stroke="#a5503c" stroke-width="2.6"/>
+      <g stroke="#c96a52" stroke-width="2.2" fill="none" stroke-linecap="round">
+        <path d="M50 86 V14"/><path d="M50 86 C40 64 30 40 30 16"/><path d="M50 86 C60 64 70 40 70 16"/>
+        <path d="M50 86 C32 70 18 50 14 30"/><path d="M50 86 C68 70 82 50 86 30"/>
+      </g>
+      <path d="M36 84 h28 l-6 10 h-16Z" fill="#f2b3a0" stroke="#a5503c" stroke-width="2.4" stroke-linejoin="round"/>
+      <path d="M30 22 C36 16 44 14 50 14" stroke="#fff" stroke-width="3" fill="none" opacity=".7" stroke-linecap="round"/>
+    </symbol>
+    <symbol id="pez" viewBox="0 0 100 100">
+      <path d="M68 50 L94 30 C90 44 90 56 94 70Z" fill="currentColor" stroke="#2b4f63" stroke-width="2.6" stroke-linejoin="round"/>
+      <ellipse cx="44" cy="50" rx="34" ry="24" fill="currentColor" stroke="#2b4f63" stroke-width="2.6"/>
+      <path d="M40 28 C48 16 60 18 64 30" fill="currentColor" stroke="#2b4f63" stroke-width="2.4"/>
+      <path d="M44 66 C48 78 58 78 60 70" fill="currentColor" stroke="#2b4f63" stroke-width="2.2"/>
+      <path d="M52 30 C58 40 58 60 52 72 M62 34 C66 42 66 58 62 66" stroke="#fff" stroke-width="4" fill="none" opacity=".55"/>
+      <circle cx="26" cy="44" r="7" fill="#fff" stroke="#2b4f63" stroke-width="2"/><circle cx="24.5" cy="44" r="3.6" fill="#1d2a33"/><circle cx="23" cy="42.5" r="1.2" fill="#fff"/>
+      <path d="M14 56 Q19 60 24 57" stroke="#2b4f63" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+      <ellipse cx="38" cy="40" rx="10" ry="4" fill="#fff" opacity=".35"/>
+    </symbol>
+  </defs>
+</svg>
+
+<div id="viewport">
+  <div id="stage">
+
+    <!-- ===== PANTALLA DE INICIO ===== -->
+    <section id="home" class="screen">
+      <img id="home-bg" src="assets/bg_leo.webp" alt="" aria-hidden="true">
+      <div id="home-cast" role="img" aria-label="Garín, Leo, Loky, Mar y Morita en la pradera"></div>
+      <h1 id="home-title">CUENTO HASTA EL 30</h1>
+      <div id="menu">
+        <div class="menu-group">
+          <h2>Personaje</h2>
+          <div class="row" id="chars">
+            <button class="tile" data-char="morita" aria-pressed="true" aria-label="Morita"><div class="face" style="background-size:480px; background-position:-350px -91px"></div><span>Morita</span></button>
+            <button class="tile" data-char="garin" aria-pressed="false" aria-label="Garín"><div class="face" style="background-size:549px; background-position:-68px -76px"></div><span>Garín</span></button>
+            <button class="tile" data-char="leo" aria-pressed="false" aria-label="Leo"><div class="face" style="background-image:url(assets/leo_tex.webp); background-size:170px auto; background-position:-44px -38px"></div><span>Leo</span></button>
+            <button class="tile" data-char="mar" aria-pressed="false" aria-label="Mar"><div class="face" style="background-size:366px; background-position:-187px -44px"></div><span>Mar</span></button>
+          </div>
+        </div>
+        <div class="menu-group">
+          <h2>¿Hasta cuánto contamos?</h2>
+          <div class="qty-row" id="qtys"></div>
+        </div>
+        <button id="play" disabled aria-label="Jugar">
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.4-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5Z"/></svg>
+          JUGAR
+        </button>
+      </div>
+    </section>
+
+    <!-- ===== PANTALLA DE JUEGO ===== -->
+    <section id="game" class="screen" hidden>
+      <img id="bg" src="assets/bg_morita.webp" alt="" aria-hidden="true">
+      <div id="butterflies" class="ambient" aria-hidden="true">
+        <svg class="bfly" style="--x:300px;--y:150px;--d:14s;--c:#9fc8f0" viewBox="0 0 40 30"><use href="#bfly"/></svg>
+        <svg class="bfly" style="--x:980px;--y:90px;--d:17s;--c:#f6b8d0" viewBox="0 0 40 30"><use href="#bfly"/></svg>
+        <svg class="bfly" style="--x:640px;--y:230px;--d:12s;--c:#f7d36b" viewBox="0 0 40 30"><use href="#bfly"/></svg>
+        <svg class="bfly" style="--x:1180px;--y:250px;--d:15s;--c:#c9b4ef" viewBox="0 0 40 30"><use href="#bfly"/></svg>
+      </div>
+
+      <div id="bubbles" class="ambient" aria-hidden="true"><i style="--x:503px;--s:19px;--d:7.7s;--w:-5.5s;--sway:-41px"></i><i style="--x:204px;--s:12px;--d:7.1s;--w:-7.7s;--sway:-23px"></i><i style="--x:140px;--s:17px;--d:10.6s;--w:-5.0s;--sway:39px"></i><i style="--x:373px;--s:13px;--d:8.8s;--w:-13.2s;--sway:-57px"></i><i style="--x:1332px;--s:18px;--d:12.6s;--w:-2.7s;--sway:-21px"></i><i style="--x:613px;--s:30px;--d:13.1s;--w:-13.5s;--sway:48px"></i><i style="--x:782px;--s:12px;--d:12.9s;--w:-4.7s;--sway:-11px"></i><i style="--x:1056px;--s:17px;--d:8.2s;--w:-6.6s;--sway:-49px"></i><i style="--x:1141px;--s:19px;--d:7.1s;--w:-4.1s;--sway:30px"></i><i style="--x:658px;--s:34px;--d:10.6s;--w:-5.8s;--sway:16px"></i><i style="--x:610px;--s:23px;--d:10.2s;--w:-3.3s;--sway:-27px"></i><i style="--x:108px;--s:12px;--d:7.3s;--w:-8.8s;--sway:-25px"></i><i style="--x:1082px;--s:27px;--d:11.5s;--w:-9.8s;--sway:-42px"></i><i style="--x:1399px;--s:16px;--d:7.5s;--w:-12.8s;--sway:21px"></i><i style="--x:1315px;--s:24px;--d:8.9s;--w:-5.0s;--sway:35px"></i><i style="--x:1225px;--s:20px;--d:11.4s;--w:-2.8s;--sway:-19px"></i><i style="--x:226px;--s:11px;--d:12.0s;--w:-3.9s;--sway:14px"></i><i style="--x:1280px;--s:17px;--d:7.9s;--w:-13.1s;--sway:-23px"></i><i style="--x:960px;--s:10px;--d:7.3s;--w:-9.8s;--sway:54px"></i><i style="--x:605px;--s:33px;--d:11.7s;--w:-4.6s;--sway:-19px"></i><i style="--x:611px;--s:20px;--d:13.8s;--w:-10.9s;--sway:-8px"></i><i style="--x:1290px;--s:31px;--d:12.7s;--w:-4.1s;--sway:-36px"></i></div>
+      <div id="motes" class="ambient" aria-hidden="true"><i style="--x:1014px;--y:229px;--d:3.4s;--w:-2.3s"></i><i style="--x:722px;--y:249px;--d:4.7s;--w:-2.2s"></i><i style="--x:1025px;--y:166px;--d:4.1s;--w:-4.8s"></i><i style="--x:857px;--y:372px;--d:3.3s;--w:-5.9s"></i><i style="--x:994px;--y:186px;--d:3.3s;--w:-0.4s"></i><i style="--x:732px;--y:384px;--d:5.0s;--w:-0.9s"></i><i style="--x:601px;--y:359px;--d:4.5s;--w:-1.5s"></i><i style="--x:596px;--y:142px;--d:5.5s;--w:-1.8s"></i><i style="--x:979px;--y:413px;--d:6.0s;--w:-2.9s"></i><i style="--x:807px;--y:304px;--d:4.2s;--w:-0.2s"></i><i style="--x:991px;--y:307px;--d:3.7s;--w:-5.3s"></i><i style="--x:780px;--y:335px;--d:3.6s;--w:-0.2s"></i><i style="--x:819px;--y:204px;--d:4.6s;--w:-4.6s"></i><i style="--x:987px;--y:213px;--d:3.4s;--w:-0.3s"></i><i style="--x:882px;--y:369px;--d:3.4s;--w:-3.4s"></i><i style="--x:1228px;--y:414px;--d:5.6s;--w:-4.3s"></i></div>
+
+      <div id="cont-glow"></div>
+      <div id="cont-back" aria-hidden="true"></div>
+      <div id="objects"></div>
+      <div id="cont-front" aria-hidden="true"></div>
+      <div id="bubble" role="status" aria-live="polite"></div>
+      <div id="number" aria-live="polite"></div>
+      <div id="counter-hud" aria-label="Contador"><svg viewBox="0 0 100 100"><use href="#mora"/></svg><span id="hud-text">0 / 5</span></div>
+      <button class="round-btn" id="btn-home" aria-label="Volver al menú">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M11.3 3.3a1 1 0 0 1 1.4 0l8 7.6a1 1 0 0 1-.7 1.7H18V20a1 1 0 0 1-1 1h-3.5v-5h-3v5H7a1 1 0 0 1-1-1v-7.4H4a1 1 0 0 1-.7-1.7l8-7.6Z"/></svg>
+      </button>
+      <button class="round-btn" id="btn-repeat" aria-label="Repetir instrucción">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M4 9h3.6L12 5v14l-4.4-4H4a1 1 0 0 1-1-1v-4a1 1 0 0 1 1-1Z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18 6a8.5 8.5 0 0 1 0 12" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg>
+      </button>
+
+      <div id="halo"></div>
+      <div id="loky" class="char" role="img" aria-label="Loky"></div>
+      <canvas id="confetti" width="1600" height="900"></canvas>
+      <p id="congrats">¡MUCHAS FELICIDADES!</p>
+      <div id="end-actions">
+        <button class="big-btn" id="again"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg>Otra vez</button>
+        <button class="big-btn" id="to-menu"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M11.3 3.3a1 1 0 0 1 1.4 0l8 7.6a1 1 0 0 1-.7 1.7H18V20a1 1 0 0 1-1 1h-3.5v-5h-3v5H7a1 1 0 0 1-1-1v-7.4H4a1 1 0 0 1-.7-1.7l8-7.6Z"/></svg>Menú</button>
+      </div>
+    </section>
+  </div>
+</div>
+
+<div id="rotate-hint" role="dialog" aria-label="Gira tu dispositivo">
+  <div>
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="7" y="2" width="10" height="20" rx="2"/><circle cx="12" cy="18.5" r=".8" fill="currentColor"/></svg>
+    <p>Gira tu teléfono o tableta<br>para jugar mejor</p>
+    <button id="rotate-ok">Seguir así</button>
+  </div>
+</div>
+
+<script>/* Mate Fam: textos traducidos (traducir.py) */
+if (window.MF_EN) for (const [sel, que, txt] of [["title", "text", "Count up to 30"], ["#home-title", "text", "COUNT UP TO 30"], ["#home-cast", "aria-label", "Garín, Leo, Loky, Mar and Morita in the meadow"], [".menu-group:nth-of-type(1) h2", "text", "Character"], [".menu-group:nth-of-type(2) h2", "text", "How high do we count?"], ["#play", "aria-label", "Play"], ["#play", "last", "PLAY"], ["#counter-hud", "aria-label", "Counter"], ["#btn-home", "aria-label", "Back to menu"], ["#btn-repeat", "aria-label", "Repeat instructions"], ["#congrats", "text", "CONGRATULATIONS!"], ["#again", "last", "Play again"], ["#to-menu", "last", "Menu"], ["#rotate-hint", "aria-label", "Turn your device"], ["#rotate-hint p", "html", "Turn your phone or tablet<br>to play better"], ["#rotate-ok", "text", "Keep it like this"]]) {
+  const el = sel === 'title' ? document.querySelector('title') : document.querySelector(sel);
+  if (!el) { console.warn('Mate Fam: no está', sel); continue; }
+  if (que === 'text') el.textContent = txt;
+  else if (que === 'html') el.innerHTML = txt;
+  else if (que === 'last') { const n = [...el.childNodes].reverse().find(n => n.nodeType === 3 && n.textContent.trim()); if (n) n.textContent = txt; }
+  else el.setAttribute(que, txt);
+}
+</script>
+<script>/* Mate Fam: textos traducidos (traducir.py) */
+if (window.MF_PT) for (const [sel, que, txt] of [["title", "text", "Conte até 30"], ["#home-title", "text", "CONTE ATÉ 30"], ["#home-cast", "aria-label", "Garín, Leo, Loky, Mar e Morita no campo"], [".menu-group:nth-of-type(1) h2", "text", "Personagem"], [".menu-group:nth-of-type(2) h2", "text", "Até quanto vamos contar?"], ["#play", "aria-label", "Jogar"], ["#play", "last", "JOGAR"], ["#counter-hud", "aria-label", "Contador"], ["#btn-home", "aria-label", "Voltar ao menu"], ["#btn-repeat", "aria-label", "Repetir a instrução"], ["#congrats", "text", "PARABÉNS!"], ["#again", "last", "Jogar de novo"], ["#to-menu", "last", "Menu"], ["#rotate-hint", "aria-label", "Gire o aparelho"], ["#rotate-hint p", "html", "Gire o celular ou o tablet<br>para jogar melhor"], ["#rotate-ok", "text", "Deixar assim"]]) {
+  const el = sel === 'title' ? document.querySelector('title') : document.querySelector(sel);
+  if (!el) { console.warn('Mate Fam: no está', sel); continue; }
+  if (que === 'text') el.textContent = txt;
+  else if (que === 'html') el.innerHTML = txt;
+  else if (que === 'last') { const n = [...el.childNodes].reverse().find(n => n.nodeType === 3 && n.textContent.trim()); if (n) n.textContent = txt; }
+  else el.setAttribute(que, txt);
+}
+</script>
+<script>/* Mate Fam: textos traducidos (traducir.py) */
+if (window.MF_FR) for (const [sel, que, txt] of [["title", "text", "Compte jusqu'à 30"], ["#home-title", "text", "COMPTE JUSQU'À 30"], ["#home-cast", "aria-label", "Garín, Leo, Loky, Mar et Morita dans la prairie"], [".menu-group:nth-of-type(1) h2", "text", "Personnage"], [".menu-group:nth-of-type(2) h2", "text", "Jusqu'à combien on compte ?"], ["#play", "aria-label", "Jouer"], ["#play", "last", "JOUER"], ["#counter-hud", "aria-label", "Compteur"], ["#btn-home", "aria-label", "Retour au menu"], ["#btn-repeat", "aria-label", "Répéter la consigne"], ["#congrats", "text", "BRAVO !"], ["#again", "last", "Rejouer"], ["#to-menu", "last", "Menu"], ["#rotate-hint", "aria-label", "Tourne l'appareil"], ["#rotate-hint p", "html", "Tourne ton téléphone ou ta tablette<br>pour mieux jouer"], ["#rotate-ok", "text", "Laisser comme ça"]]) {
+  const el = sel === 'title' ? document.querySelector('title') : document.querySelector(sel);
+  if (!el) { console.warn('Mate Fam: no está', sel); continue; }
+  if (que === 'text') el.textContent = txt;
+  else if (que === 'html') el.innerHTML = txt;
+  else if (que === 'last') { const n = [...el.childNodes].reverse().find(n => n.nodeType === 3 && n.textContent.trim()); if (n) n.textContent = txt; }
+  else el.setAttribute(que, txt);
+}
+</script>
+<script>
+const VOICE_CLIPS = {"garin": ["felicidades", "instr_juguetes", "instr_libros", "nombre", "num_01", "num_02", "num_03", "num_04", "num_05", "num_06", "num_07", "num_08", "num_09", "num_10", "num_11", "num_12", "num_13", "num_14", "num_15", "num_16", "num_17", "num_18", "num_19", "num_20", "num_21", "num_22", "num_23", "num_24", "num_25", "num_26", "num_27", "num_28", "num_29", "num_30"], "leo": ["felicidades", "instr_frascos", "instr_huellas", "nombre", "num_01", "num_02", "num_03", "num_04", "num_05", "num_06", "num_07", "num_08", "num_09", "num_10", "num_11", "num_12", "num_13", "num_14", "num_15", "num_16", "num_17", "num_18", "num_19", "num_20", "num_21", "num_22", "num_23", "num_24", "num_25", "num_26", "num_27", "num_28", "num_29", "num_30"], "mar": ["felicidades", "instr_conchas", "instr_peces", "nombre", "num_01", "num_02", "num_03", "num_04", "num_05", "num_06", "num_07", "num_08", "num_09", "num_10", "num_11", "num_12", "num_13", "num_14", "num_15", "num_16", "num_17", "num_18", "num_19", "num_20", "num_21", "num_22", "num_23", "num_24", "num_25", "num_26", "num_27", "num_28", "num_29", "num_30"], "morita": ["felicidades", "instr_flores", "instr_moras", "nombre", "num_01", "num_02", "num_03", "num_04", "num_05", "num_06", "num_07", "num_08", "num_09", "num_10", "num_11", "num_12", "num_13", "num_14", "num_15", "num_16", "num_17", "num_18", "num_19", "num_20", "num_21", "num_22", "num_23", "num_24", "num_25", "num_26", "num_27", "num_28", "num_29", "num_30", "rango_05", "rango_10", "rango_15", "rango_20", "rango_25", "rango_30"]};
+</script>
+<script>
+/* =========================================================
+   Puppet — animación 2D por malla deformable con huesos (estilo Spine/Live2D, mínimo)
+   - Una sola imagen por personaje sobre una malla; cada vértice tiene pesos por hueso
+     (skinning lineal), así hombros, cuello y caderas se doblan sin cortes.
+   - "cuts": zonas donde la malla se separa (p. ej. brazo junto al cuerpo) para que el
+     brazo pueda alejarse sin estirar la ropa.
+   - "pre": deformación previa (giro del rostro y mandíbula) aplicada antes de los huesos.
+   - El estado se lee de las clases CSS del contenedor (walking, idle, talking, cheer…),
+     así la lógica del juego no depende del motor.
+   ========================================================= */
+const Puppet = (() => {
+  "use strict";
+  const ss = (e0, e1, x) => { const t = Math.min(1, Math.max(0, (x - e0) / (e1 - e0))); return t * t * (3 - 2 * t); };
+  const D2R = Math.PI / 180;
+  const mul = (m, n) => [m[0] * n[0] + m[2] * n[1], m[1] * n[0] + m[3] * n[1], m[0] * n[2] + m[2] * n[3], m[1] * n[2] + m[3] * n[3], m[0] * n[4] + m[2] * n[5] + m[4], m[1] * n[4] + m[3] * n[5] + m[5]];
+  /** Transformación local: T(pivote + desplazamiento) · R · S · T(-pivote). Ángulo positivo = sentido horario en pantalla. */
+  function local(pv, s) {
+    const r = (s && s.r || 0) * D2R, c = Math.cos(r), si = Math.sin(r), sx = s && s.sx != null ? s.sx : 1, sy = s && s.sy != null ? s.sy : 1;
+    const a = c * sx, b = si * sx, cc = -si * sy, d = c * sy;
+    return [a, b, cc, d, pv[0] + (s && s.x || 0) - (a * pv[0] + cc * pv[1]), pv[1] + (s && s.y || 0) - (b * pv[0] + d * pv[1])];
+  }
+  const VS = "attribute vec2 p;attribute vec2 uv;uniform vec2 res;varying vec2 v;void main(){v=uv;gl_Position=vec4(p.x/res.x*2.0-1.0,1.0-p.y/res.y*2.0,0.0,1.0);}";
+  const FS = "precision mediump float;varying vec2 v;uniform sampler2D t;void main(){gl_FragColor=texture2D(t,v);}";
+  const all = [];
+
+  class Rig {
+    /**
+     * @param {HTMLElement} root  contenedor .char (su tamaño CSS define la escala)
+     * @param {object} def        definición del personaje (ver MORITA_DEF / LOKY_DEF)
+     */
+    constructor(root, def) {
+      this.root = root; this.def = def; this.state = {}; this.t0 = performance.now(); this.last = this.t0; this.ready = false;
+      root.innerHTML = '<div class="shadow"></div>';
+      this.shadow = root.firstChild;
+      const m = def.margin; // margen alrededor de la imagen para brazos/saltos (px de textura)
+      this.f = def.boxH / def.texH; // px CSS por px de textura
+      this.canvas = document.createElement("canvas");
+      Object.assign(this.canvas.style, { left: -m[3] * this.f + "px", top: -m[0] * this.f + "px",
+        width: (def.texW + m[1] + m[3]) * this.f + "px", height: (def.texH + m[0] + m[2]) * this.f + "px" });
+      root.appendChild(this.canvas);
+      this.overlays = (def.overlays || []).map(o => { const el = document.createElement("div"); el.className = "ov " + o.cls; el.innerHTML = o.html || "";
+        Object.assign(el.style, { width: o.w * this.f + "px", height: o.h * this.f + "px" }); root.appendChild(el); return { ...o, el }; });
+      const img = new Image(); img.decoding = "async";
+      img.onload = () => this.init(img); img.src = def.tex;
+      all.push(this);
+    }
+    init(img) {
+      const def = this.def, W = def.texW, H = def.texH;
+      const pw = 1 << Math.ceil(Math.log2(W)), ph = 1 << Math.ceil(Math.log2(H));
+      const cv = document.createElement("canvas"); cv.width = pw; cv.height = ph;
+      const cx = cv.getContext("2d"); cx.drawImage(img, 0, 0, W, H);
+      let alpha = null; try { alpha = cx.getImageData(0, 0, W, H).data; } catch (_) { /* sin acceso: malla completa */ }
+      const gl = this.canvas.getContext("webgl", { premultipliedAlpha: true, alpha: true, antialias: true });
+      if (!gl) { this.fallback(img); return; }
+      this.gl = gl;
+      const sh = (type, src) => { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); return s; };
+      const pr = gl.createProgram(); gl.attachShader(pr, sh(gl.VERTEX_SHADER, VS)); gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, FS)); gl.linkProgram(pr);
+      if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) { this.fallback(img); return; }
+      gl.useProgram(pr); this.pr = pr; this.uRes = gl.getUniformLocation(pr, "res");
+      const tex = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, tex);
+      gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, cv);
+      gl.generateMipmap(gl.TEXTURE_2D);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+      gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+      this.buildMesh(alpha, pw, ph);
+      this.ready = true; this.resize();
+    }
+    fallback(img) { // sin WebGL: imagen fija (el juego sigue funcionando)
+      this.canvas.remove(); img.style.cssText = "position:absolute;inset:0;width:100%;height:100%"; this.root.appendChild(img);
+    }
+    buildMesh(alpha, pw, ph) {
+      const def = this.def, W = def.texW, H = def.texH, g = def.grid;
+      const lines = (n, extra) => { const s = new Set(extra); for (let v = 0; v <= n; v += g) s.add(v); s.add(n); return [...s].sort((a, b) => a - b); };
+      const xs = lines(W, def.extraX || []), ys = lines(H, def.extraY || []);
+      const opaque = (x0, y0, x1, y1) => { // ¿hay algo visible en la celda (con 1 px de margen)?
+        if (!alpha) return true;
+        for (let y = Math.max(0, y0 - 2); y < Math.min(H, y1 + 2); y += 2) for (let x = Math.max(0, x0 - 2); x < Math.min(W, x1 + 2); x += 2) if (alpha[(y * W + x) * 4 + 3] > 8) return true;
+        return false;
+      };
+      const cuts = def.cuts || [];
+      const keyMap = new Map(), pos = [], uv = [], idx = [], vpart = [];
+      const vert = (x, y, part) => {
+        const cut = part >= 0 ? cuts[part] : null;
+        const pk = cut && y > cut.y ? part : -1;
+        const k = pk + ":" + x + ":" + y;
+        let i = keyMap.get(k);
+        if (i === undefined) { i = pos.length / 2; keyMap.set(k, i); pos.push(x, y); uv.push(x / pw, y / ph); vpart.push(pk); }
+        return i;
+      };
+      for (let j = 0; j < ys.length - 1; j++) for (let i = 0; i < xs.length - 1; i++) {
+        const x0 = xs[i], x1 = xs[i + 1], y0 = ys[j], y1 = ys[j + 1];
+        if (!opaque(x0, y0, x1, y1)) continue;
+        const cxm = (x0 + x1) / 2, cym = (y0 + y1) / 2;
+        const part = cuts.findIndex(c => cym > c.y && c.test(cxm, cym));
+        const a = vert(x0, y0, part), b = vert(x1, y0, part), c = vert(x1, y1, part), d = vert(x0, y1, part);
+        idx.push(a, b, c, a, c, d);
+      }
+      this.vpart = vpart; this.rest = new Float32Array(pos); this.n = pos.length / 2; this.out = new Float32Array(pos.length);
+      // pesos por hueso (el primer hueso tras la raíz recibe el resto)
+      const bones = def.bones, nb = bones.length;
+      this.w = bones.map(() => new Float32Array(this.n));
+      this.pre = def.pre ? new Float32Array(this.n * 2) : null;
+      for (let v = 0; v < this.n; v++) {
+        const x = this.rest[v * 2], y = this.rest[v * 2 + 1];
+        const raw = def.weights(x, y, this.vpart[v]); let sum = 0;
+        for (let b = 2; b < nb; b++) sum += raw[bones[b].name] || 0;
+        const k = sum > 1 ? 1 / sum : 1;
+        for (let b = 2; b < nb; b++) this.w[b][v] = (raw[bones[b].name] || 0) * k;
+        this.w[1][v] = Math.max(0, 1 - sum * k);
+        if (this.pre) { const p = def.pre(x, y, raw); this.pre[v * 2] = p[0]; this.pre[v * 2 + 1] = p[1]; }
+      }
+      const gl = this.gl;
+      this.bPos = gl.createBuffer();
+      this.bUv = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, this.bUv); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(uv), gl.STATIC_DRAW);
+      this.bIdx = gl.createBuffer(); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, this.bIdx);
+      const big = this.n > 65535;
+      if (big) gl.getExtension("OES_element_index_uint");
+      gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, big ? new Uint32Array(idx) : new Uint16Array(idx), gl.STATIC_DRAW);
+      this.idxType = big ? gl.UNSIGNED_INT : gl.UNSIGNED_SHORT; this.nIdx = idx.length;
+    }
+    resize() {
+      if (!this.ready) return;
+      const r = this.canvas.getBoundingClientRect(), dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const w = Math.max(2, Math.min(2048, Math.round(r.width * dpr))), h = Math.max(2, Math.min(2048, Math.round(r.height * dpr)));
+      if (this.canvas.width !== w || this.canvas.height !== h) { this.canvas.width = w; this.canvas.height = h; }
+    }
+    frame(now) {
+      if (!this.ready) return;
+      this.resize();
+      const dt = Math.min(0.05, (now - this.last) / 1000); this.last = now;
+      const t = (now - this.t0) / 1000, cl = this.root.classList, st = this.state;
+      for (const s of this.def.states) st[s] = cl.contains(s);
+      const pose = this.def.pose.call(this, t, dt, st);
+      this.root._mouthNow = pose.mouth || 0;   // apertura actual de la boca (para pruebas)
+      // matrices de los huesos
+      const bones = this.def.bones, M = {};
+      for (const b of bones) { const l = local(b.pivot, pose[b.name]); M[b.name] = b.parent ? mul(M[b.parent], l) : l; }
+      this.M = M;
+      const def = this.def, m = def.margin, kx = this.canvas.width / (def.texW + m[1] + m[3]), ky = this.canvas.height / (def.texH + m[0] + m[2]);
+      const mats = bones.map(b => M[b.name]), nb = bones.length, rest = this.rest, out = this.out, pre = this.pre;
+      const yaw = pose.yaw || 0, jaw = pose.jaw || 0;
+      for (let v = 0, n = this.n; v < n; v++) {
+        let x = rest[v * 2], y = rest[v * 2 + 1];
+        if (pre) { x += pre[v * 2] * yaw; y += pre[v * 2 + 1] * jaw; }
+        let ox = 0, oy = 0;
+        for (let b = 1; b < nb; b++) {
+          const w = this.w[b][v]; if (!w) continue;
+          const q = mats[b]; ox += w * (q[0] * x + q[2] * y + q[4]); oy += w * (q[1] * x + q[3] * y + q[5]);
+        }
+        out[v * 2] = (ox + m[3]) * kx; out[v * 2 + 1] = (oy + m[0]) * ky;
+      }
+      const gl = this.gl;
+      gl.viewport(0, 0, this.canvas.width, this.canvas.height); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
+      gl.uniform2f(this.uRes, this.canvas.width, this.canvas.height);
+      const aP = gl.getAttribLocation(this.pr, "p"), aU = gl.getAttribLocation(this.pr, "uv");
+      gl.bindBuffer(gl.ARRAY_BUFFER, this.bPos); gl.bufferData(gl.ARRAY_BUFFER, out, gl.DYNAMIC_DRAW);
+      gl.enableVertexAttribArray(aP); gl.vertexAttribPointer(aP, 2, gl.FLOAT, false, 0, 0);
+      gl.bindBuffer(gl.ARRAY_BUFFER, this.bUv); gl.enableVertexAttribArray(aU); gl.vertexAttribPointer(aU, 2, gl.FLOAT, false, 0, 0);
+      gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, this.bIdx);
+      gl.drawElements(gl.TRIANGLES, this.nIdx, this.idxType, 0);
+      // capas superpuestas (párpados, boca) que siguen al hueso de la cabeza
+      for (const o of this.overlays) {
+        let [x, y] = o.at; if (o.pre) { const p = o.pre; x += p[0] * yaw; y += p[1] * jaw; }
+        const q = M[o.bone], X = (q[0] * x + q[2] * y + q[4]) * this.f, Y = (q[1] * x + q[3] * y + q[5]) * this.f;
+        o.el.style.transform = `translate(${X}px,${Y}px) rotate(${Math.atan2(q[1], q[0])}rad) translate(-50%,-50%)`;
+        o.update && o.update(o.el, pose);
+      }
+      const lift = pose.lift || 0;
+      this.shadow.style.transform = `scale(${1 - Math.min(0.5, lift / 160)})`; this.shadow.style.opacity = String(1 - Math.min(0.55, lift / 140));
+    }
+  }
+  let raf = 0;
+  function loop(now) { for (const r of all) if (r.root.offsetParent !== null && (!r.canvas || r.canvas.isConnected)) r.frame(now); raf = requestAnimationFrame(loop); }
+  window.addEventListener("resize", () => all.forEach(r => r.resize()));
+  return { Rig, ss, start() { if (!raf) raf = requestAnimationFrame(loop); }, resizeAll() { all.forEach(r => r.resize()); } };
+})();
+
+
+</script>
+<script>
+/* =========================================================
+   Definición de personajes para Puppet: huesos, pesos y poses.
+   Coordenadas en px de textura (imagen original recortada, sin redibujar).
+   Los cuatro niños comparten la misma fábrica `biped` (caminar, hablar, mirar, parpadear,
+   festejar); cada uno solo declara dónde están sus articulaciones y sus extras.
+   ========================================================= */
+const CHARACTER_DEFS = (() => {
+  "use strict";
+  const ss = Puppet.ss, sin = Math.sin, cos = Math.cos, abs = Math.abs, max = Math.max, exp = Math.exp, PI = Math.PI;
+  const ease = (S, key, target, rate, dt) => { S[key] += (target - S[key]) * (1 - Math.exp(-dt * rate)); return S[key]; };
+
+  /**
+   * Fábrica de personajes bípedos.
+   * c.joints: pivotes {root, torso, head, armL, armR, legL, legR}
+   * c.weights(x, y, part): pesos por hueso (head, armL, armR, legL, legR y extras)
+   * c.face {x, y, sx, sy, amp}: zona del rostro que se desplaza al girar el cuello
+   * c.turn {x, sx, y0, amp}: giro del cuerpo (vista 3/4) al caminar
+   * c.jaw(x, y): desplazamiento de mandíbula al hablar (multiplicado por el peso de la cabeza)
+   * c.eyes, c.eyeSize, c.lid: párpados; c.mouth: boca superpuesta (opcional)
+   * c.extraBones / c.extraPose(P, k): huesos y movimientos propios (saludo, cola, lupa…)
+   */
+  function biped(c) {
+    const J = c.joints, F = c.face, T = c.turn;
+    const faceBump = (x, y) => exp(-(((x - F.x) / F.sx) ** 2 + ((y - F.y) / F.sy) ** 2));
+    const yawC = (x, y, h) => h * (F.amp * faceBump(x, y) + 3);
+    const turnC = (x, y, h) => (1 - h) * (T.amp * exp(-(((x - T.x) / T.sx) ** 2)) * ss(T.y0, T.y0 + 80, y) + 7 * ss(c.footY - 52, c.footY, y));
+    const lid = ([x, y]) => ({ cls: "lid", bone: "head", at: [x, y], w: c.eyeSize[0], h: c.eyeSize[1], pre: [yawC(x, y, 1), 0],
+      html: `<i style="background:${c.lid.color};border-bottom-color:${c.lid.lash}"></i>`,
+      update: (el, p) => { el.firstChild.style.transform = `scaleY(${p.blink})`; } });
+    const overlays = c.eyes.map(lid);
+    if (c.mouth) {
+      const M = c.mouth;
+      overlays.push({ cls: "mouth", bone: "head", at: M.at, w: M.w, h: M.w * 68 / 60, pre: [yawC(M.at[0], M.at[1], 1), 0],
+        html: `<svg viewBox="-30 -34 60 68" aria-hidden="true"><path fill="${M.fill}" stroke="${M.stroke}" stroke-width="1.6" stroke-linejoin="round"/><ellipse cx="0" fill="${M.tongue}"/></svg>`,
+        update(el, p) {
+          const o = p.mouth, svg = el.firstChild;
+          svg.style.opacity = o > 0.05 ? 1 : 0;
+          if (o <= 0.05) return;
+          const q = M.curve ?? 9;
+          svg.firstChild.setAttribute("d", `M-21 0 Q0 ${q} 21 0 Q${2 * sin(o * 3)} ${q + 30 * o} -21 0Z`);
+          const tg = svg.lastChild; tg.setAttribute("cy", 5 + 20 * o); tg.setAttribute("rx", 9 + 3 * o); tg.setAttribute("ry", 2 + 5 * o);
+        } });
+    }
+    return {
+      tex: c.tex, texW: c.texW, texH: c.texH, boxH: c.boxH, grid: c.grid || 5, margin: c.margin,
+      extraX: c.extraX || [], extraY: c.extraY || [], cuts: c.cuts || [],
+      states: ["walking", "idle", "talking", "cheer", "to-left"],
+      bones: [
+        { name: "root", pivot: J.root },
+        { name: "torso", parent: "root", pivot: J.torso },
+        { name: "legL", parent: "root", pivot: J.legL },
+        { name: "legR", parent: "root", pivot: J.legR },
+        { name: "head", parent: "torso", pivot: J.head },
+        { name: "armL", parent: "torso", pivot: J.armL },
+        { name: "armR", parent: "torso", pivot: J.armR },
+        ...(c.extraBones || []),
+      ],
+      weights: c.weights,
+      pre(x, y, w) { const h = w.head || 0; return [yawC(x, y, h) + turnC(x, y, h), c.jaw ? c.jaw(x, y) * h : 0]; },
+      overlays,
+      pose(t, dt, st) {
+        const S = this.s || (this.s = { walk: 0, cheer: 0, talk: 0, look: 0, lookT: 0, nextLook: 2.5, mouth: 0, blinkAt: 1.2 + Math.random(), ph: 0 });
+        const w = ease(S, "walk", st.walking ? 1 : 0, 7, dt), ch = ease(S, "cheer", st.cheer ? 1 : 0, 7, dt), tk = ease(S, "talk", st.talking ? 1 : 0, 6, dt);
+        const idle = max(0, 1 - w - ch), dir = st["to-left"] ? -1 : 1;
+        S.ph += dt * 2 * PI / 0.64 * w;
+        const sp = sin(S.ph);
+        if (t > S.nextLook) { S.lookT = Math.random() < 0.35 ? 0 : (Math.random() * 2 - 1) * 0.85; S.nextLook = t + 1.6 + Math.random() * 2.8; }
+        const front = c.steadyTalk !== false && (st.talking || !!this.root._lipLevel);   // todos hablan de frente salvo que se indique lo contrario
+        const look = ease(S, "look", front ? 0 : S.lookT, front ? 18 : 3, dt) * idle * (1 - 0.85 * tk);
+        const fr = ease(S, "front", front ? 1 : 0, 18, dt);
+        let blink = 0;
+        if (t > S.blinkAt) { const u = (t - S.blinkAt) / 0.17; if (u < 1) blink = sin(u * PI); else S.blinkAt = t + 2 + Math.random() * 3; }
+        let target = 0;
+        const lip = this.root._lipLevel ? this.root._lipLevel() : null;   // volumen real de la grabación (0–1)
+        if (lip !== null) target = lip;
+        else if (st.talking) target = 0.12 + 0.88 * max(0, abs(sin(t * PI * 4.4)) * (0.6 + 0.4 * sin(t * 13.3 + 2 * sin(t * 3.1))));
+        if (lip === null) target = max(target, ch * (0.5 + 0.25 * sin(t * 9)));
+        const mouth = ease(S, "mouth", target, lip !== null ? 35 : 24, dt);
+        const u = (t % 0.62) / 0.62, hop = sin(PI * u) ** 1.3, land = max(0, 1 - u / 0.14) + max(0, (u - 0.9) / 0.1);
+        const lift = w * 7 * abs(sp) + ch * 95 * hop;
+        const aw = c.armWalk ?? 6, ac = c.armCheer ?? 8;
+        const P = {
+          root: { y: -lift, sx: 1 + ch * 0.04 * land, sy: 1 - ch * 0.05 * land },
+          torso: { r: w * (3 * dir + 1.6 * sp) + tk * 1.2 * sin(t * 2.2), sy: 1 + idle * 0.012 * sin(t * 2.4) },
+          legL: { r: dir * w * 9 * cos(S.ph) + ch * 5 * hop, sy: 1 - w * 0.15 * max(0, sp) - ch * 0.08 * hop },
+          legR: { r: -dir * w * 9 * cos(S.ph) - ch * 5 * hop, sy: 1 - w * 0.15 * max(0, -sp) - ch * 0.08 * hop },
+          armL: { r: w * (2 + aw * sin(S.ph + 0.7)) + idle * 1.6 * sin(t * 2.4) + ch * (ac + 5 * sin(t * 19)) + tk * 2 * sin(t * 1.3) },
+          armR: { r: w * (-2 + aw * sin(S.ph + 0.7)) - idle * 1.6 * sin(t * 2.4) - ch * (ac + 5 * sin(t * 19 + 1)) - tk * (6 + 7 * (0.5 + 0.5 * sin(t * 2.3))) },
+          head: { r: w * (2.5 * dir - 1.6 * sin(S.ph - 0.6)) + (idle * 1.3 * sin(t * 0.9) + look * 3.5 + tk * 2.2 * sin(t * 5.1) + ch * 3 * sin(t * 10)) * (1 - fr),
+                  y: tk * 1.6 * sin(t * 10.2) },
+          yaw: dir * w * 1.15 + (look + tk * 0.15 * sin(t * 1.7)) * (1 - fr),
+          jaw: mouth, mouth, blink, lift: lift * this.f,
+        };
+        if (c.extraPose) c.extraPose(P, { t, w, ch, tk, idle, ph: S.ph, sp });
+        return P;
+      },
+    };
+  }
+
+  /* ---------------- MORITA (canasta) ---------------- */
+  const EDGE_L = [[600, 110], [608, 104], [614, 99], [620, 95], [632, 91], [720, 91]];  // borde del overol, medido
+  const edgeL = y => { for (let i = 1; i < EDGE_L.length; i++) if (y <= EDGE_L[i][0]) { const [y0, x0] = EDGE_L[i - 1], [y1, x1] = EDGE_L[i]; return x0 + (x1 - x0) * Math.max(0, (y - y0) / (y1 - y0)); } return 91; };
+  const MORITA = biped({
+    tex: "assets/morita_tex.webp", texW: 442, texH: 900, boxH: 560, grid: 5, margin: [160, 130, 12, 130],
+    extraX: [91, 216, 342], extraY: [600],
+    joints: { root: [221, 900], torso: [221, 745], legL: [150, 738], legR: [288, 738], head: [221, 458], armL: [114, 508], armR: [334, 508] },
+    // brazo separado del overol por debajo de la manga: puede alejarse sin estirar la ropa
+    cuts: [{ y: 600, test: (x, y) => x < edgeL(y) && y < 712 }, { y: 600, test: (x, y) => x > 342 && y < 712 }],
+    weights(x, y, part) {
+      const below = y > 600;
+      return {
+        head: ss(482, 446, y),
+        armL: part === 0 ? 1 : below ? 0 : ss(124, 98, x) * ss(470, 522, y),
+        armR: part === 1 ? 1 : below ? 0 : ss(318, 344, x) * ss(470, 522, y),
+        legL: ss(708, 762, y) * ss(226, 210, x),
+        legR: ss(708, 762, y) * ss(210, 226, x),
+      };
+    },
+    face: { x: 204, y: 325, sx: 118, sy: 108, amp: 13 }, turn: { x: 221, sx: 120, y0: 440, amp: 11 }, footY: 895,
+    jaw: (x, y) => ss(378, 396, y) * ss(458, 428, y) * exp(-(((x - 204) / 80) ** 2)) * 8,
+    eyes: [[133, 307], [277, 307]], eyeSize: [62, 54], lid: { color: "rgb(141,106,120)", lash: "#2a1630" },
+    mouth: { at: [204, 373], w: 58, fill: "#2a0b22", stroke: "#1a0715", tongue: "#d7708b" },
+  });
+
+  /* ---------------- GARÍN (librero) ---------------- */
+  const GARIN = biped({
+    tex: "assets/garin_tex.webp", texW: 470, texH: 900, boxH: 590, grid: 5, margin: [150, 130, 12, 130],
+    extraX: [282],
+    joints: { root: [262, 900], torso: [262, 740], legL: [205, 738], legR: [352, 738], head: [262, 330], armL: [188, 410], armR: [402, 405] },
+    weights(x, y) {
+      const head = ss(348, 308, y) * ss(104, 124, x);           // la lupa (a la izquierda) no pertenece a la cabeza
+      return {
+        head,
+        armL: (1 - head) * ss(212, 180, x) * ss(530, 480, y),   // brazo levantado con la lupa
+        armR: max(ss(372, 398, x) * ss(380, 430, y) * ss(640, 612, y), ss(286, 300, x) * ss(440, 455, y) * ss(628, 614, y)), // brazo con la libreta
+        legL: ss(725, 772, y) * ss(292, 272, x),
+        legR: ss(725, 772, y) * ss(272, 292, x),
+      };
+    },
+    face: { x: 262, y: 245, sx: 100, sy: 90, amp: 12 }, turn: { x: 262, sx: 120, y0: 330, amp: 10 }, footY: 895,
+    jaw: (x, y) => ss(300, 316, y) * ss(338, 322, y) * exp(-(((x - 266) / 60) ** 2)) * 7,
+    eyes: [[218, 227], [305, 227]], eyeSize: [50, 44], lid: { color: "rgb(240,208,180)", lash: "#3a2418" },
+    mouth: { at: [266, 298], w: 46, fill: "#4a1d17", stroke: "#2e100c", tongue: "#e58a8a", curve: 7 },
+    armCheer: 6,
+    // en reposo "busca pistas" moviendo la lupa
+    extraPose(P, k) { P.armL.r += k.idle * 4 * sin(k.t * 0.8) * (1 - k.tk) + k.tk * 3 * sin(k.t * 1.7); },
+  });
+
+  /* ---------------- LEO (círculo de pasto) ---------------- */
+  const LEO = biped({
+    tex: "assets/leo_tex.webp", texW: 464, texH: 900, boxH: 590, grid: 5, margin: [150, 130, 12, 130],
+    extraX: [232],
+    joints: { root: [232, 900], torso: [232, 735], legL: [172, 735], legR: [322, 735], head: [232, 350], armL: [98, 440], armR: [372, 440] },
+    extraBones: [{ name: "tail", parent: "torso", pivot: [122, 655] }],
+    weights(x, y) {
+      const tail = ss(136, 118, x) * ss(650, 672, y);               // la borla de la cola asoma a la izquierda, bajo la mano
+      return {
+        head: ss(372, 334, y),
+        armL: ss(122, 96, x) * ss(430, 472, y) * (1 - tail),
+        armR: ss(346, 372, x) * ss(430, 472, y),
+        tail,
+        legL: ss(718, 760, y) * ss(250, 232, x),
+        legR: ss(718, 760, y) * ss(232, 250, x),
+      };
+    },
+    face: { x: 250, y: 245, sx: 115, sy: 100, amp: 12 }, turn: { x: 240, sx: 125, y0: 360, amp: 10 }, footY: 895,
+    jaw: (x, y) => ss(296, 312, y) * ss(352, 330, y) * exp(-(((x - 262) / 60) ** 2)) * 6,
+    eyes: [[185, 222], [322, 210]], eyeSize: [54, 48], lid: { color: "rgb(236,192,110)", lash: "#6a4a22" },
+    mouth: { at: [262, 304], w: 46, fill: "#5a2418", stroke: "#3a140c", tongue: "#e58a8a", curve: 6 },
+    armWalk: 5,
+    extraPose(P, k) {
+      // saluda levantando la mano al hablar y al festejar
+      P.armR.r -= (k.tk * 0.6 + k.ch * 0.8) * (40 + 10 * sin(k.t * 7.5));
+      P.tail = { r: 8 * sin(k.t * 2.2) + k.w * 10 * sin(k.ph) + k.ch * 12 * sin(k.t * 9) };
+    },
+  });
+
+  /* ---------------- MAR (círculo de arena) ---------------- */
+  const MAR = biped({
+    tex: "assets/mar_tex.webp", texW: 601, texH: 900, boxH: 620, grid: 5, margin: [150, 110, 12, 110],
+    extraX: [305],
+    joints: { root: [305, 900], torso: [305, 760], legL: [250, 752], legR: [362, 752], head: [305, 475], armL: [232, 555], armR: [378, 555] },
+    weights(x, y) {
+      const yb = 482 + 66 * max(ss(250, 222, x), ss(358, 386, x));   // la estrella baja más en sus puntas
+      const head = ss(yb + 12, yb - 12, y);
+      return {
+        head,
+        armL: ss(226, 204, x) * ss(548, 578, y) * (1 - head),
+        armR: ss(384, 404, x) * ss(548, 578, y) * (1 - head),
+        legL: ss(745, 788, y) * ss(312, 298, x),
+        legR: ss(745, 788, y) * ss(298, 312, x),
+      };
+    },
+    face: { x: 305, y: 330, sx: 125, sy: 105, amp: 12 }, turn: { x: 305, sx: 120, y0: 480, amp: 9 }, footY: 895,
+    jaw: (x, y) => ss(372, 388, y) * ss(430, 405, y) * exp(-(((x - 306) / 60) ** 2)) * 7,
+    eyes: [[232, 309], [377, 305]], eyeSize: [52, 50], lid: { color: "rgb(160,195,212)", lash: "#24405a" },
+    mouth: { at: [306, 372], w: 52, fill: "#1d3550", stroke: "#12253a", tongue: "#e58aa0" },
+    armWalk: 5, armCheer: 7,
+    // la estrella se mece un poco más, como en el agua
+    extraPose(P, k) { P.head.r += k.idle * 1.2 * sin(k.t * 0.7 + 1); },
+  });
+
+  /* ---------------- LOKY ---------------- */
+  const LOKY = {
+    tex: "assets/loky_tex.webp", texW: 377, texH: 700, boxH: 265, grid: 7,
+    margin: [110, 80, 12, 70],
+    extraX: [136, 178, 262], extraY: [560, 636],
+    states: ["running", "trotting", "happy"],
+    bones: [
+      { name: "root", pivot: [190, 700] },
+      { name: "body", parent: "root", pivot: [190, 470] },
+      { name: "head", parent: "body", pivot: [175, 322] },
+      { name: "earL", parent: "head", pivot: [98, 82] },
+      { name: "earR", parent: "head", pivot: [244, 78] },
+      { name: "tail", parent: "body", pivot: [318, 346] },
+      { name: "FL", parent: "body", pivot: [62, 445] },
+      { name: "FR", parent: "body", pivot: [212, 505] },
+      { name: "HL", parent: "body", pivot: [160, 548] },
+      { name: "HR", parent: "body", pivot: [318, 472] },
+    ],
+    // pata delantera derecha separada de la pata trasera que asoma detrás
+    cuts: [{ y: 560, test: (x, y) => (y < 636 ? x > 178 : x > 136) && x < 262 }],
+    weights(x, y) {
+      const neck = 340 - (x - 70) * 0.32;
+      const earL = ss(112, 92, x) * ss(102, 80, y), earR = ss(238, 264, x) * ss(150, 124, y);
+      return {
+        head: ss(neck + 20, neck - 22, y) * max(0, 1 - earL - earR), earL, earR,
+        tail: ss(296, 312, x) * ss(354, 336, y) * ss(240, 252, y),
+        FL: ss(118, 102, x) * ss(428, 478, y),
+        FR: ss(270, 256, x) * ss(500, 540, y) * (y > 636 ? ss(132, 142, x) : ss(172, 182, x)),
+        HL: ss(132, 142, x) * ss(182, 172, x) * ss(548, 568, y) * ss(640, 628, y),
+        HR: ss(282, 300, x) * ss(464, 505, y),
+      };
+    },
+    pose(t, dt, st) {
+      const S = this.s || (this.s = { run: 0, trot: 0, happy: 0, ph: 0 });
+      const R = ease(S, "run", st.running ? 1 : 0, 8, dt), T = ease(S, "trot", st.trotting ? 1 : 0, 8, dt), H = ease(S, "happy", st.happy ? 1 : 0, 5, dt);
+      const A = Math.min(1, R + 0.6 * T), idle = max(0, 1 - R - T - H);
+      S.ph += dt * 2 * PI * (R * 2.95 + T * 2.1) / max(0.001, R + T);
+      const p = S.ph, s = sin(p);
+      const hu = (t % 1.4) / 1.4, hop = hu > 0.3 && hu < 0.62 ? sin(PI * (hu - 0.3) / 0.32) : 0;
+      const wag = sin(t * 2 * PI * 3.6);
+      const lift = A * 20 * abs(s) + H * 40 * hop;
+      return {
+        root: { y: -lift },
+        body: { r: A * 4 * sin(p + 0.5) + H * 1.8 * wag * (1 - hop) },
+        head: { r: -A * 4 * sin(p - 0.4) + H * 5 * sin(t * 2.3) + idle * 3 * sin(t * 1.1), y: A * 3 * sin(2 * p) },
+        earL: { r: A * 14 * sin(p - 1) + H * (-12 * hop + 3 * sin(t * 7)) },
+        earR: { r: -A * 14 * sin(p - 1) + H * (12 * hop - 3 * sin(t * 7)) },
+        tail: { r: A * (32 + 8 * sin(2 * p)) + H * 26 * wag + idle * 10 * sin(t * 7) },
+        FL: { r: A * 24 * s + H * 9 * hop },
+        FR: { r: A * 24 * sin(p + 0.45) + H * 9 * hop },
+        HL: { r: -A * 18 * sin(p + 0.3) },
+        HR: { r: -A * 22 * sin(p + 0.75) - H * 6 * hop },
+        lift: lift * this.f,
+      };
+    },
+  };
+
+
+  /* ---------------- PANTALLA DE INICIO: ilustración grupal que saluda ---------------- */
+  // Cada mano gira alrededor de su codo/muñeca; la zona de influencia es una elipse suave alrededor de la mano.
+  const HANDS = {
+    garin:  { c: [125, 410], r: [75, 140], fall: 32, pivot: [175, 548], amp: 6, ph: 0.0 },
+    leo:    { c: [748, 352], r: [55, 92], fall: 26, pivot: [716, 452], amp: 9, ph: 1.3 },
+    loky:   { c: [622, 636], r: [46, 66], fall: 22, pivot: [672, 716], amp: 10, ph: 2.6 },
+    mar:    { c: [1104, 474], r: [46, 66], fall: 22, pivot: [1090, 560], amp: 8, ph: 3.9 },
+    morita: { c: [1400, 540], r: [58, 74], fall: 26, pivot: [1352, 604], amp: 11, ph: 5.2 },
+  };
+  const handW = (h, x, y) => { const d = Math.hypot((x - h.c[0]) / h.r[0], (y - h.c[1]) / h.r[1]); return ss(1 + h.fall / h.r[0], 1, d); };
+  const GROUP = {
+    tex: "assets/grupo_tex.webp", texW: 1500, texH: 1000, boxH: 680, grid: 10, margin: [4, 4, 4, 4],
+    states: [],
+    bones: [{ name: "root", pivot: [750, 500] }, { name: "scene", parent: "root", pivot: [750, 500] },
+      ...Object.entries(HANDS).map(([k, h]) => ({ name: k, parent: "scene", pivot: h.pivot }))],
+    weights(x, y) { const w = {}; for (const [k, h] of Object.entries(HANDS)) w[k] = handW(h, x, y); return w; },
+    pose(t) {
+      const P = {};
+      for (const [k, h] of Object.entries(HANDS)) {
+        // saludos en ráfagas: ~2 s saludando, ~1.6 s en pausa, cada personaje con su propio ritmo
+        const cyc = (t + h.ph) % 3.6, on = cyc < 2 ? Math.sin(Math.PI * cyc / 2) : 0;
+        P[k] = { r: h.amp * on * Math.sin(t * 2 * PI * 1.7 + h.ph) };
+      }
+      return P;
+    },
+  };
+
+  return { MORITA, GARIN, LEO, MAR, LOKY, GROUP };
+})();
+
+</script>
+<script>
+/* =========================================================
+   Rig3D — personajes 3D (GLB estáticos) animados con un esqueleto generado por código.
+   - Los modelos no traen huesos: cada definición declara articulaciones (pivotes) y
+     "cápsulas" de influencia; los pesos se calculan con un softmax sobre la distancia
+     normalizada a cada cápsula (transiciones suaves en hombros, cuello y caderas).
+   - Parpadeo y boca son morph targets generados aquí (los ojos se comprimen hacia su
+     línea central; la zona bajo la boca baja).
+   - Un único WebGLRenderer compartido dibuja a cada personaje y copia el cuadro a su
+     propio <canvas> 2D, así cada personaje sigue siendo un elemento del DOM (z-index,
+     posición y clases de estado iguales que en la versión 2D).
+   - El estado se lee de las clases CSS del contenedor: walking, idle, talking, cheer,
+     react, to-left, running, trotting, happy; y data-look (−1…1) para mirar un objeto.
+   ========================================================= */
+const Rig3D = (() => {
+  "use strict";
+  if (!window.THREE || !THREE.GLTFLoader) return null;
+  let renderer = null;
+  try {
+    const cv = document.createElement("canvas");
+    renderer = new THREE.WebGLRenderer({ canvas: cv, alpha: true, antialias: true, premultipliedAlpha: true, powerPreference: "low-power" });
+    renderer.outputEncoding = THREE.sRGBEncoding;
+    renderer.setClearColor(0x000000, 0);
+  } catch (_) { return null; }
+  if (!renderer.getContext()) return null;
+
+  const loader = new THREE.GLTFLoader();
+  const cache = new Map();
+  // Los modelos se publican como JSON con el GLB en base64 (el visor solo sirve tipos de archivo web);
+  // se decodifican aquí y se entregan al cargador como binario.
+  const loadModel = url => {
+    if (!cache.has(url)) cache.set(url, fetch(url + ".json").then(r => { if (!r.ok) throw new Error(r.status + " " + url); return r.json(); }).then(j => {
+      const bin = atob(j.glb), buf = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) buf[i] = bin.charCodeAt(i);
+      return new Promise((ok, ko) => loader.parse(buf.buffer, "", ok, ko));
+    }));
+    return cache.get(url);
+  };
+  const V = (a) => new THREE.Vector3(a[0], a[1], a[2]);
+  const ss = (e0, e1, x) => { const t = Math.min(1, Math.max(0, (x - e0) / (e1 - e0))); return t * t * (3 - 2 * t); };
+  const all = [];
+
+  function segDist(p, a, b) {
+    const abx = b.x - a.x, aby = b.y - a.y, abz = b.z - a.z, apx = p.x - a.x, apy = p.y - a.y, apz = p.z - a.z;
+    const L = abx * abx + aby * aby + abz * abz; const t = L ? Math.max(0, Math.min(1, (apx * abx + apy * aby + apz * abz) / L)) : 0;
+    const dx = apx - abx * t, dy = apy - aby * t, dz = apz - abz * t; return Math.sqrt(dx * dx + dy * dy + dz * dz);
+  }
+
+  class Rig {
+    constructor(root, def) {
+      this.root = root; this.def = def; this.ready = false; this.state = {}; this.s = {};
+      this.t0 = performance.now(); this.last = this.t0;
+      this.canvas = document.createElement("canvas"); this.canvas.className = "c3d";
+      this.promise = loadModel(def.model).then(g => this.init(g));
+      all.push(this);
+    }
+    /** El contenedor mide boxW×boxH; 1 unidad del modelo = boxH px. El lienzo se extiende según def.view. */
+    layout() {
+      const v = this.def.view, boxH = parseFloat(this.root.style.height) || this.root.offsetHeight, boxW = parseFloat(this.root.style.width) || this.root.offsetWidth;
+      this.f = boxH; this.boxW = boxW;
+      if (!boxH) return;   // contenedor oculto: se acomoda en el primer cuadro visible
+      Object.assign(this.canvas.style, { position: "absolute", pointerEvents: "none", left: boxW / 2 - v.w * boxH / 2 + "px", top: boxH - v.top * boxH + "px",
+        width: v.w * boxH + "px", height: (v.top - v.bottom) * boxH + "px" });
+    }
+    init(gltf) {
+      const def = this.def;
+      let src = null; gltf.scene.traverse(o => { if (o.isMesh && !src) src = o; });
+      const geo = src.geometry.clone();
+      if (!geo.attributes.normal) geo.computeVertexNormals();
+      const pos = geo.attributes.position, n = pos.count;
+      // ---------- esqueleto ----------
+      const bones = {}, list = [];
+      for (const b of def.bones) {
+        const bone = new THREE.Bone(); bone.name = b.name; const p = V(b.at);
+        if (b.parent) { bone.position.copy(p).sub(V(def.bones.find(x => x.name === b.parent).at)); bones[b.parent].add(bone); } else bone.position.copy(p);
+        bones[b.name] = bone; list.push(bone);
+      }
+      // ---------- pesos (softmax de distancia normalizada a cápsulas) ----------
+      const caps = [];
+      def.bones.forEach((b, bi) => (b.caps || []).forEach(c => caps.push({ bi, a: V(c[0]), b: V(c[1]), r: c[2] })));
+      const tau = def.tau || 0.09, skinIndex = new Uint16Array(n * 4), skinWeight = new Float32Array(n * 4), p = new THREE.Vector3();
+      const best = new Float32Array(list.length);
+      for (let i = 0; i < n; i++) {
+        p.fromBufferAttribute(pos, i); best.fill(1e9);
+        // def.lock: zonas que deben moverse con un solo hueso (p. ej. el pantalón junto a la mano)
+        const lk = def.lock && def.lock(p.x, p.y, p.z);
+        if (lk) { const k = def.bones.findIndex(b => b.name === lk); skinIndex[i * 4] = k; skinWeight[i * 4] = 1; continue; }
+        for (const c of caps) { const s = segDist(p, c.a, c.b) / c.r; if (s < best[c.bi]) best[c.bi] = s; }
+        let m = 1e9; for (let k = 0; k < best.length; k++) m = Math.min(m, best[k]);
+        const top = [];
+        for (let k = 0; k < best.length; k++) if (best[k] < m + tau * 5) top.push([k, Math.exp(-(best[k] - m) / tau)]);
+        top.sort((a, b) => b[1] - a[1]); top.length = Math.min(4, top.length);
+        const sum = top.reduce((s, x) => s + x[1], 0);
+        top.forEach(([k, w], j) => { skinIndex[i * 4 + j] = k; skinWeight[i * 4 + j] = w / sum; });
+      }
+      geo.setAttribute("skinIndex", new THREE.Uint16BufferAttribute(skinIndex, 4));
+      geo.setAttribute("skinWeight", new THREE.Float32BufferAttribute(skinWeight, 4));
+      // ---------- morphs: parpadeo y boca ----------
+      const nrm = geo.attributes.normal, morphs = [], names = [];
+      const front = (cx, cy, rx, ry) => { // z máxima de la superficie frontal alrededor de un punto
+        let zmax = -1e9; for (let i = 0; i < n; i++) { const dx = (pos.getX(i) - cx) / rx, dy = (pos.getY(i) - cy) / ry; if (dx * dx + dy * dy < 1) zmax = Math.max(zmax, pos.getZ(i)); } return zmax;
+      };
+      if (def.eyes) {
+        const d = new Float32Array(n * 3);
+        for (const e of def.eyes) {
+          const zf = front(e.at[0], e.at[1], e.r[0], e.r[1]);
+          for (let i = 0; i < n; i++) {
+            const x = pos.getX(i), y = pos.getY(i), z = pos.getZ(i);
+            if (z < zf - (e.depth || 0.04) || nrm.getZ(i) < 0.15) continue;
+            const dx = (x - e.at[0]) / e.r[0], dy = (y - e.at[1]) / e.r[1], q = Math.sqrt(dx * dx + dy * dy);
+            if (q >= 1.35) continue;
+            const w = 1 - ss(0.8, 1.35, q), lid = e.at[1] + (e.close || 0) * e.r[1]; // los ojos cierran hacia su línea (algo abajo del centro)
+            d[i * 3 + 1] += (lid - y) * 0.92 * w;
+          }
+        }
+        morphs.push(new THREE.Float32BufferAttribute(d, 3)); names.push("blink");
+      }
+      if (def.mouth) {
+        const m = def.mouth, d = new Float32Array(n * 3), zf = front(m.at[0], m.at[1], m.r[0], m.r[1]);
+        this.mouthFront = zf;
+        for (let i = 0; i < n; i++) {
+          const x = pos.getX(i), y = pos.getY(i), z = pos.getZ(i);
+          if (z < zf - (m.depth || 0.05) || nrm.getZ(i) < 0.1) continue;
+          const dx = (x - m.at[0]) / m.r[0], dy = (y - m.at[1]) / m.r[1], q = Math.sqrt(dx * dx + dy * dy);
+          if (q >= 1) continue;
+          const w = 1 - ss(0.35, 1, q);
+          d[i * 3 + 1] += (y < m.at[1] ? -m.open : m.open * 0.25) * w; // la parte baja baja; la de arriba sube un poco
+          d[i * 3 + 2] += -0.004 * w;
+        }
+        morphs.push(new THREE.Float32BufferAttribute(d, 3)); names.push("mouth");
+      }
+      if (morphs.length) { geo.morphAttributes.position = morphs; geo.morphTargetsRelative = true; }
+      // ---------- malla, material, escena ----------
+      const mat = src.material.clone(); mat.skinning = true; mat.morphTargets = morphs.length > 0;
+      mat.metalness = 0; mat.roughness = 0.85; if (mat.normalScale) mat.normalScale.set(0.6, 0.6);
+      const mesh = new THREE.SkinnedMesh(geo, mat); mesh.frustumCulled = false;
+      mesh.add(list[0]); mesh.bind(new THREE.Skeleton(list));
+      mesh.updateMorphTargets(); this.morphIndex = Object.fromEntries(names.map((nm, i) => [nm, i]));
+      this.mesh = mesh; this.bones = bones;
+      // Boca animada: la abertura nace de la sonrisa pintada del modelo (misma posición, ancho y curva)
+      // y solo se abre hacia abajo; con la boca cerrada no se dibuja nada y se ve el diseño original.
+      if (def.mouth && def.mouth.line && bones.head) {
+        const L = def.mouth.line, headAt = def.bones.find(b => b.name === "head").at;
+        const W = 256, H = 256, cv = document.createElement("canvas"); cv.width = W; cv.height = H;
+        const tex = new THREE.CanvasTexture(cv); tex.encoding = THREE.sRGBEncoding;
+        const hMax = L.sag + L.depth + 0.01;                       // alto del plano en unidades del modelo
+        const px = v => v / L.w * (W - 16);                         // unidades → px (horizontal)
+        const py = v => v / hMax * (H - 8);                         // unidades → px (vertical)
+        const g = cv.getContext("2d");
+        this.drawMouth = o => {
+          g.clearRect(0, 0, W, H);
+          if (o < 0.03) { tex.needsUpdate = true; return; }
+          const x0 = 8, x1 = W - 8, top = 4, sag = py(L.sag), depth = py(L.depth) * o, cxp = W / 2;
+          const smile = () => { g.moveTo(x0, top); g.quadraticCurveTo(cxp, top + sag * 2, x1, top); };   // curva de la sonrisa pintada
+          const mouthPath = () => {
+            g.beginPath(); smile();
+            g.bezierCurveTo(x1 - px(L.w) * 0.08, top + sag + depth * 0.9, cxp + px(L.w) * 0.22, top + sag + depth * 1.15, cxp, top + sag + depth * 1.15);
+            g.bezierCurveTo(cxp - px(L.w) * 0.22, top + sag + depth * 1.15, x0 + px(L.w) * 0.08, top + sag + depth * 0.9, x0, top);
+            g.closePath();
+          };
+          mouthPath(); g.fillStyle = L.inside || "#4a1020"; g.fill();
+          g.save(); g.clip();
+          // la lengua aparece poco a poco, solo cuando la boca se abre bastante
+          g.globalAlpha = Math.min(1, Math.max(0, (o - 0.45) / 0.4));
+          g.fillStyle = L.tongue || "#e07a8a";
+          g.beginPath(); g.ellipse(cxp, top + sag + depth * 1.2, px(L.w) * 0.26, Math.max(2, depth * 0.4), 0, 0, Math.PI * 2); g.fill();
+          g.globalAlpha = 1;
+          g.restore();
+          mouthPath(); g.lineJoin = "round"; g.strokeStyle = L.lip; g.lineWidth = 3.5; g.stroke();   // contorno de la boca (no de la lengua)          // labio inferior del color de la piel
+          g.beginPath(); smile(); g.strokeStyle = L.line; g.lineWidth = 6; g.stroke();         // la línea de la sonrisa queda como labio superior
+          tex.needsUpdate = true;
+        };
+        const mat2 = new THREE.MeshBasicMaterial({ map: tex, transparent: true, depthTest: true, polygonOffset: true, polygonOffsetFactor: -4 });
+        const plane = new THREE.Mesh(new THREE.PlaneGeometry(L.w * W / (W - 16), hMax * H / (H - 8)), mat2);
+        plane.geometry.translate(0, -hMax * H / (H - 8) / 2, 0);          // el borde superior del plano queda en las comisuras
+        plane.position.set(L.x - headAt[0], L.y + (4 / (H - 8)) * hMax - headAt[1], (this.mouthFront || 0) + (L.z || 0.004) - headAt[2]);
+        plane.renderOrder = 2; bones.head.add(plane); this.mouthPlane = plane; this.mouthDrawn = -1;
+      }
+      this.rest = Object.fromEntries(Object.entries(bones).map(([k, b]) => [k, b.position.clone()]));
+      this.yawG = new THREE.Group(); this.yawG.add(mesh);
+      const tilt = new THREE.Group(); tilt.rotation.x = def.pitch ?? 0.1; tilt.add(this.yawG);
+      this.scene = new THREE.Scene(); this.scene.add(tilt);
+      this.scene.add(new THREE.HemisphereLight(0xfff8ec, 0x8a7a60, 1.05));
+      const sun = new THREE.DirectionalLight(0xffffff, 0.75); sun.position.set(-1.2, 2, 3); this.scene.add(sun);
+      const rim = new THREE.DirectionalLight(0xfff0d0, 0.35); rim.position.set(2, 1, -2); this.scene.add(rim);
+      this.scene.add(new THREE.AmbientLight(0xffffff, 0.25));
+      const v = def.view; this.cam = new THREE.OrthographicCamera(-v.w / 2, v.w / 2, v.top, v.bottom, -10, 10); this.cam.position.set(0, 0, 5);
+      this.ctx = this.canvas.getContext("2d");
+      // reemplaza la versión 2D por la 3D
+      this.root.innerHTML = '<div class="shadow"></div>'; this.shadow = this.root.firstChild; this.root.appendChild(this.canvas);
+      this.layout();
+      this.yaw = 0; this.ready = true;
+      this.root.dataset.r3d = "1";
+    }
+    frame(now) {
+      if (!this.ready) return;
+      if (!this.f || this.boxW !== this.root.offsetWidth) this.layout();
+      const dt = Math.min(0.05, (now - this.last) / 1000); this.last = now;
+      const t = (now - this.t0) / 1000, cl = this.root.classList, st = this.state;
+      for (const k of ["walking", "idle", "talking", "cheer", "react", "to-left", "running", "trotting", "happy"]) st[k] = cl.contains(k);
+      st.look = parseFloat(this.root.dataset.look || "0") || 0;
+      const P = this.def.pose.call(this, t, dt, st);
+      for (const [k, b] of Object.entries(this.bones)) {
+        const q = P[k]; const r = this.rest[k];
+        b.rotation.set(q ? q[0] || 0 : 0, q ? q[1] || 0 : 0, q ? q[2] || 0 : 0);
+        b.position.copy(r); if (q && q[3]) b.position.y += q[3];
+      }
+      this.yawG.rotation.y = P.yaw || 0;
+      this.root._mouthNow = P.mouth || 0;   // apertura actual de la boca (para pruebas)
+      this.root._turnNow = (P.yaw || 0) + (P.head ? (P.head[1] || 0) : 0);   // giro de la cabeza (para pruebas)
+      const mi = this.mesh.morphTargetInfluences;
+      if (mi) { if (this.morphIndex.blink !== undefined) mi[this.morphIndex.blink] = P.blink || 0; if (this.morphIndex.mouth !== undefined) mi[this.morphIndex.mouth] = P.mouth || 0; }
+      if (this.mouthPlane) {
+        const o = Math.max(0, Math.min(1, (P.mouth || 0) * (this.def.mouth.line.gain || 1)));   // gain: cuánto abre la boca cada personaje
+        if (Math.abs(o - this.mouthDrawn) > 0.02 || (o < 0.03) !== (this.mouthDrawn < 0.03)) { this.drawMouth(o); this.mouthDrawn = o; }
+        this.mouthPlane.visible = o >= 0.03;
+      }
+      // tamaño real en pantalla (el escenario se escala) → resolución del lienzo
+      const r = this.canvas.getBoundingClientRect(), dpr = Math.min(window.devicePixelRatio || 1, 1.75);
+      const w = Math.max(2, Math.min(1400, Math.round(r.width * dpr))), h = Math.max(2, Math.min(1400, Math.round(r.height * dpr)));
+      if (this.canvas.width !== w || this.canvas.height !== h) { this.canvas.width = w; this.canvas.height = h; }
+      const rc = renderer.domElement;
+      if (rc.width < w || rc.height < h) renderer.setSize(Math.max(rc.width, w), Math.max(rc.height, h), false);
+      renderer.setViewport(0, 0, w, h); renderer.setScissor(0, 0, w, h); renderer.setScissorTest(true);
+      renderer.clear(); renderer.render(this.scene, this.cam);
+      this.ctx.clearRect(0, 0, w, h);
+      this.ctx.drawImage(rc, 0, rc.height - h, w, h, 0, 0, w, h);
+      const lift = P.lift || 0;
+      this.shadow.style.transform = `scale(${1 - Math.min(0.5, lift * 2.2)})`; this.shadow.style.opacity = String(1 - Math.min(0.55, lift * 2.5));
+    }
+  }
+  let raf = 0;
+  function loop(now) { for (const r of all) if (r.root.offsetParent !== null && !r.root.hidden) r.frame(now); raf = requestAnimationFrame(loop); }
+  return { Rig, ss, start() { if (!raf) raf = requestAnimationFrame(loop); } };
+})();
+
+</script>
+<script>
+/* =========================================================
+   Personajes 3D: articulaciones medidas sobre cada modelo (unidades: altura = 1,
+   pies en y = 0, el frente mira a +z) y su repertorio de movimientos.
+   Convenciones de giro (radianes): rx < 0 lleva una pierna/brazo hacia adelante,
+   rx > 0 inclina la cabeza hacia abajo, ry > 0 mira a la derecha de la pantalla,
+   rz levanta un brazo hacia afuera (negativo del lado x < 0, positivo del lado x > 0).
+   ========================================================= */
+const CHARACTER_3D = (() => {
+  "use strict";
+  const sin = Math.sin, cos = Math.cos, abs = Math.abs, max = Math.max, min = Math.min, PI = Math.PI;
+  const ease = (S, k, target, rate, dt) => { S[k] = (S[k] ?? target) + (target - (S[k] ?? target)) * (1 - Math.exp(-dt * rate)); return S[k]; };
+  const ss = (e0, e1, x) => { const t = Math.min(1, Math.max(0, (x - e0) / (e1 - e0))); return t * t * (3 - 2 * t); };
+
+  /** Bípedo genérico: J = articulaciones, R = radios de influencia, opts = rasgos propios. */
+  function biped(model, J, R, opts = {}) {
+    const bones = [
+      { name: "root", at: [J.hips[0], 0, J.hips[2]] },
+      { name: "hips", parent: "root", at: J.hips, caps: [[J.hips, J.spine, R.hips]] },
+      { name: "spine", parent: "hips", at: J.spine, caps: [[J.spine, J.chest, R.spine]] },
+      { name: "chest", parent: "spine", at: J.chest, caps: [[J.chest, J.neck, R.chest]] },
+      { name: "head", parent: "chest", at: J.neck, caps: [[J.headC, J.headTop, R.head], [J.neck, J.headC, R.head * 0.7]] },
+      { name: "armL", parent: "chest", at: J.shL, caps: [[J.shL, J.elL, R.arm]] },
+      { name: "foreL", parent: "armL", at: J.elL, caps: [[J.elL, J.haL, R.arm], ...(opts.propL || [])] },
+      { name: "armR", parent: "chest", at: J.shR, caps: [[J.shR, J.elR, R.arm]] },
+      { name: "foreR", parent: "armR", at: J.elR, caps: [[J.elR, J.haR, R.arm], ...(opts.propR || [])] },
+      { name: "thighL", parent: "hips", at: J.hipL, caps: [[J.hipL, J.knL, R.leg]] },
+      { name: "shinL", parent: "thighL", at: J.knL, caps: [[J.knL, J.anL, R.leg], [J.anL, J.toL, R.foot]] },
+      { name: "thighR", parent: "hips", at: J.hipR, caps: [[J.hipR, J.knR, R.leg]] },
+      { name: "shinR", parent: "thighR", at: J.knR, caps: [[J.knR, J.anR, R.leg], [J.anR, J.toR, R.foot]] },
+      ...(opts.extraBones || []),
+    ];
+    return {
+      model, bones, tau: opts.tau || 0.09, pitch: 0.1, lock: opts.lock,
+      view: { w: 1.3, top: 1.38, bottom: -0.06 },
+      eyes: opts.eyes, mouth: opts.mouth,
+      pose(t, dt, st) {
+        const S = this.s;
+        if (S.ph === undefined) Object.assign(S, { ph: 0, look: 0, lookT: 0, nextLook: 2, blinkAt: 1 + Math.random() * 2, yaw: 0 });
+        const w = ease(S, "w", st.walking ? 1 : 0, 6, dt), ch = ease(S, "ch", st.cheer ? 1 : 0, 6, dt);
+        const tk = ease(S, "tk", st.talking ? 1 : 0, 6, dt), re = ease(S, "re", st.react ? 1 : 0, 14, dt);
+        const idle = max(0, 1 - w - ch), dir = st["to-left"] ? -1 : 1;
+        S.ph += dt * 2 * PI / 0.62 * w;
+        const s = sin(S.ph), c = cos(S.ph);
+        // mirar: al objeto que se arrastra (data-look) o alrededor de vez en cuando
+        if (t > S.nextLook) { S.lookT = Math.random() < 0.4 ? 0 : (Math.random() * 2 - 1) * 0.7; S.nextLook = t + 1.8 + Math.random() * 2.6; }
+        // steadyTalk: mientras habla, el personaje mira de frente (no voltea ni ladea la cabeza)
+        const front = opts.steadyTalk !== false && (st.talking || !!this.root._lipLevel);   // todos hablan de frente salvo que se indique lo contrario
+        const lookTarget = front ? 0 : st.look ? st.look : S.lookT * (1 - tk * 0.8);
+        const look = ease(S, "look", lookTarget * idle, front ? 18 : st.look ? 7 : 3, dt);
+        // giro del cuerpo: 3/4 de perfil al caminar hacia donde va; de frente al detenerse
+        const yaw = ease(S, "yaw", w > 0.3 && st.walking ? dir * 1.05 : front ? 0 : look * 0.38, front ? 18 : 5, dt);
+        const fr = ease(S, "front", front ? 1 : 0, 18, dt);   // 1 = de frente hablando
+        // parpadeo
+        let blink = 0;
+        if (t > S.blinkAt) { const u = (t - S.blinkAt) / 0.16; if (u < 1) blink = sin(u * PI); else S.blinkAt = t + 1.8 + Math.random() * 3.2; }
+        // boca: sílabas al hablar, abierta al festejar
+        let mt = 0;
+        const lip = this.root._lipLevel ? this.root._lipLevel() : null;   // volumen real de la grabación (0–1)
+        if (lip !== null) mt = lip;
+        else if (st.talking) mt = 0.15 + 0.85 * abs(sin(t * PI * 4.3)) * (0.55 + 0.45 * sin(t * 13.1 + 2 * sin(t * 3.3)));
+        // con grabación, la boca sigue solo al sonido (no se queda abierta por el festejo)
+        const mouth = ease(S, "mouth", lip !== null ? lip : max(mt, ch * (0.55 + 0.25 * sin(t * 9)), re * 0.5), lip !== null ? 35 : 22, dt);
+        // saltos (festejo) y rebote corto (reacción al contar)
+        const u = (t % 0.66) / 0.66, hop = sin(PI * u) ** 1.2;
+        const lift = w * 0.012 * abs(c) + ch * 0.17 * hop + re * 0.035;
+        const breathe = sin(t * 2.3);
+        const P = {
+          root: [0, 0, 0, lift],
+          hips: [0, w * 0.14 * s, w * 0.05 * c + idle * 0.025 * sin(t * 0.7)],
+          spine: [w * -0.05 + re * -0.08, 0, 0],
+          chest: [idle * 0.015 * breathe + tk * 0.03 * sin(t * 2.1), -w * 0.14 * s + look * 0.1, -idle * 0.02 * sin(t * 0.7)],
+          head: [w * 0.04 * abs(c) + tk * (0.07 - 0.045 * fr) * sin(t * 9.7) + re * 0.12 * sin(t * 18) * (1 - fr) + idle * 0.03 * sin(t * 0.8) * (1 - fr),
+                 (look * 0.22 + tk * 0.08 * sin(t * 1.6)) * (1 - fr), (idle * 0.05 * sin(t * 0.9 + 1) + ch * 0.08 * sin(t * 8)) * (1 - fr)],
+          armL: [w * 0.5 * s - ch * 0.12, 0, -w * 0.1 - ch * (0.3 + 0.1 * sin(t * 15)) - re * 0.2 - idle * 0.04 * (1 + breathe)],
+          foreL: [-w * 0.25 - ch * 0.15, 0, 0],
+          armR: [-w * 0.5 * s - ch * 0.12, 0, w * 0.1 + ch * (0.3 + 0.1 * sin(t * 15 + 1)) + re * 0.2 + idle * 0.04 * (1 + breathe) + tk * (0.3 + 0.12 * sin(t * 2.4))],
+          foreR: [-w * 0.25 - ch * 0.15 - tk * (0.35 + 0.15 * sin(t * 2.4)), 0, 0],
+          thighL: [-w * 0.48 * s - ch * 0.35 * hop, 0, 0],
+          shinL: [w * 0.85 * max(0, c) + ch * 0.75 * hop, 0, 0],
+          thighR: [w * 0.48 * s - ch * 0.35 * hop, 0, 0],
+          shinR: [w * 0.85 * max(0, -c) + ch * 0.75 * hop, 0, 0],
+          yaw, blink, mouth, lift,
+        };
+        opts.extra && opts.extra(P, { t, w, ch, tk, re, idle, s, c, ph: S.ph, look });
+        return P;
+      },
+    };
+  }
+
+  /* ---------------- GARÍN: lupa en la mano derecha (x<0), libreta en la izquierda ---------------- */
+  const GARIN = biped("assets/garin.glb", {
+    hips: [0.03, 0.27, 0], spine: [0.03, 0.34, 0], chest: [0.03, 0.45, 0], neck: [0.03, 0.6, 0],
+    headC: [0.035, 0.76, 0.01], headTop: [0.03, 0.9, -0.02],
+    shL: [-0.13, 0.53, 0], elL: [-0.19, 0.47, 0.05], haL: [-0.15, 0.58, 0.12],
+    shR: [0.17, 0.53, 0], elR: [0.24, 0.42, 0], haR: [0.15, 0.37, 0.09],
+    hipL: [-0.045, 0.25, 0], knL: [-0.055, 0.15, 0], anL: [-0.06, 0.06, 0], toL: [-0.06, 0.02, 0.08],
+    hipR: [0.105, 0.25, 0], knR: [0.115, 0.15, 0], anR: [0.125, 0.06, 0], toR: [0.125, 0.02, 0.08],
+  }, { hips: 0.17, spine: 0.17, chest: 0.17, head: 0.2, arm: 0.06, leg: 0.065, foot: 0.07 }, {
+    propL: [[[-0.16, 0.6, 0.13], [-0.21, 0.74, 0.14], 0.07]],       // lupa
+    propR: [[[0.12, 0.3, 0.1], [0.14, 0.48, 0.1], 0.075]],           // libreta
+    eyes: [{ at: [-0.019, 0.744], r: [0.032, 0.026], close: -0.1 }, { at: [0.091, 0.744], r: [0.032, 0.026], close: -0.1 }],
+    mouth: { at: [0.047, 0.655], r: [0.05, 0.03], open: 0.006, line: { x: 0.046, y: 0.671, w: 0.068, sag: 0.010, depth: 0.027, gain: 0.8, line: "#6b3b2c", lip: "#a8685a", inside: "#4a1418", tongue: "#e27f86" } },
+    // brazo de la lupa: no se balancea al caminar; en reposo "busca pistas"; al festejar la levanta
+    extra(P, k) {
+      P.armL = [0, 0, -k.ch * 0.6 - k.re * 0.2];
+      P.foreL = [k.idle * 0.12 * sin(k.t * 0.9) * (1 - k.tk) - k.ch * 0.2, k.idle * 0.15 * sin(k.t * 0.6), k.idle * 0.1 * sin(k.t * 1.1) + k.w * 0.05 * k.s];
+      P.armR[0] *= 0.35; P.foreR[0] = -k.tk * 0.15;                    // sujeta la libreta
+      P.armR[2] = k.ch * 0.4 + k.re * 0.15 + k.tk * 0.08;
+    },
+  });
+
+  /* ---------------- LEO: brazos abajo; saluda al hablar y al festejar; cola con tres huesos ---------------- */
+  const LEO = biped("assets/leo.glb", {
+    hips: [0, 0.3, 0], spine: [0, 0.36, 0], chest: [0, 0.47, 0], neck: [0, 0.6, 0],
+    headC: [-0.01, 0.78, 0.0], headTop: [-0.01, 0.94, -0.02],
+    shL: [-0.17, 0.5, 0.06], elL: [-0.222, 0.4, 0.08], haL: [-0.227, 0.29, 0.12],   // medido en la malla
+    shR: [0.17, 0.5, 0.06], elR: [0.222, 0.4, 0.08], haR: [0.227, 0.29, 0.12],
+    hipL: [-0.08, 0.3, 0], knL: [-0.09, 0.16, 0], anL: [-0.1, 0.06, 0], toL: [-0.1, 0.02, 0.1],
+    hipR: [0.08, 0.3, 0], knR: [0.09, 0.16, 0], anR: [0.1, 0.06, 0], toR: [0.1, 0.02, 0.1],
+  }, { hips: 0.17, spine: 0.16, chest: 0.16, head: 0.25, arm: 0.07, leg: 0.07, foot: 0.08 }, {
+    extraBones: [
+      { name: "tail1", parent: "hips", at: [0, 0.31, -0.07], caps: [[[0, 0.31, -0.07], [-0.04, 0.33, -0.18], 0.04]] },
+      { name: "tail2", parent: "tail1", at: [-0.04, 0.33, -0.18], caps: [[[-0.04, 0.33, -0.18], [-0.13, 0.3, -0.26], 0.04]] },
+      { name: "tail3", parent: "tail2", at: [-0.13, 0.3, -0.26], caps: [[[-0.13, 0.3, -0.26], [-0.2, 0.13, -0.28], 0.06]] },
+    ],
+    eyes: [{ at: [-0.11, 0.745], r: [0.034, 0.032] }, { at: [0.035, 0.752], r: [0.034, 0.032] }],
+    mouth: { at: [-0.03, 0.638], r: [0.05, 0.03], open: 0.006, line: { x: -0.03, y: 0.654, w: 0.085, sag: 0.008, depth: 0.04, line: "#5a3418", lip: "#a8703a", inside: "#4a1418", tongue: "#e27f86" } },
+    extra(P, k) {
+      // en este modelo las manos están unidas al pantalón: los brazos se mueven poco para no estirar la malla.
+      // Saluda con un movimiento corto de la mano al hablar y al festejar.
+      const up = min(1, k.tk * 0.8 + k.ch);
+      P.armL[0] *= 0.35; P.armR[0] *= 0.35; P.armL[2] *= 0.3; P.armR[2] *= 0.3;
+      P.foreL[0] *= 0.3; P.foreR = [-up * 0.12, 0, up * (0.12 + 0.1 * sin(k.t * 7.5))];
+      P.tail1 = [0.1 * sin(k.t * 1.7), 0.25 * sin(k.t * 2.1) + k.w * 0.3 * k.s + k.ch * 0.4 * sin(k.t * 9), 0];
+      P.tail2 = [0.12 * sin(k.t * 1.7 + 0.6), 0.3 * sin(k.t * 2.1 + 0.7), 0];
+      P.tail3 = [0.15 * sin(k.t * 1.7 + 1.2), 0.35 * sin(k.t * 2.1 + 1.4), 0];
+    },
+  });
+
+  /* ---------------- MAR: estrella grande; la cabeza se mece como en el agua ---------------- */
+  const MAR = biped("assets/mar.glb", {
+    hips: [0.01, 0.2, 0], spine: [0.01, 0.26, 0], chest: [0.01, 0.34, 0], neck: [0.01, 0.41, 0],
+    headC: [0.01, 0.62, 0.0], headTop: [0.01, 0.9, 0],
+    shL: [-0.1, 0.36, 0], elL: [-0.15, 0.29, 0], haL: [-0.21, 0.23, 0],
+    shR: [0.12, 0.36, 0], elR: [0.17, 0.29, 0], haR: [0.23, 0.23, 0],
+    hipL: [-0.05, 0.19, 0], knL: [-0.055, 0.11, 0], anL: [-0.06, 0.05, 0], toL: [-0.06, 0.02, 0.07],
+    hipR: [0.07, 0.19, 0], knR: [0.075, 0.11, 0], anR: [0.08, 0.05, 0], toR: [0.08, 0.02, 0.07],
+  }, { hips: 0.17, spine: 0.13, chest: 0.12, head: 0.3, arm: 0.05, leg: 0.05, foot: 0.06 }, {
+    eyes: [{ at: [-0.069, 0.626], r: [0.034, 0.033] }, { at: [0.083, 0.632], r: [0.034, 0.033] }],
+    mouth: { at: [0.01, 0.545], r: [0.05, 0.03], open: 0.006, line: { x: 0.01, y: 0.560, w: 0.082, sag: 0.016, depth: 0.038, line: "#1f3550", lip: "#4a7aa4", inside: "#1e2a4a", tongue: "#e58aa0" } },
+    extra(P, k) {
+      P.head[2] += k.idle * 0.04 * sin(k.t * 0.7 + 1);
+      P.thighL[0] *= 0.8; P.thighR[0] *= 0.8;          // vestido: pasos más cortos
+    },
+  });
+
+  /* ---------------- MORITA ---------------- */
+  const MORITA = biped("assets/morita.glb", {
+    hips: [0, 0.2, 0], spine: [0, 0.26, 0], chest: [0, 0.37, 0], neck: [0, 0.48, 0],
+    headC: [0, 0.68, 0.0], headTop: [0, 0.88, 0],
+    shL: [-0.16, 0.41, 0], elL: [-0.2, 0.31, 0], haL: [-0.23, 0.21, 0.01],
+    shR: [0.16, 0.41, 0], elR: [0.2, 0.31, 0], haR: [0.235, 0.21, 0.01],
+    hipL: [-0.07, 0.19, 0], knL: [-0.085, 0.11, 0], anL: [-0.095, 0.05, 0], toL: [-0.095, 0.02, 0.07],
+    hipR: [0.07, 0.19, 0], knR: [0.085, 0.11, 0], anR: [0.095, 0.05, 0], toR: [0.095, 0.02, 0.07],
+  }, { hips: 0.17, spine: 0.16, chest: 0.15, head: 0.26, arm: 0.055, leg: 0.055, foot: 0.07 }, {
+    eyes: [{ at: [-0.089, 0.654], r: [0.04, 0.038] }, { at: [0.094, 0.654], r: [0.04, 0.038] }],
+    mouth: { at: [0.0, 0.578], r: [0.055, 0.03], open: 0.006, line: { x: 0.0, y: 0.594, w: 0.1, sag: 0.016, depth: 0.045, line: "#2a1018", lip: "#5a2f3c", inside: "#2a0a14", tongue: "#d9707f" } },
+  });
+
+  /* ---------------- LOKY (cuadrúpedo, mira a +z) ---------------- */
+  const leg = (nm, parent, up, knee, mid, paw, r) => [
+    { name: nm + "u", parent, at: up, caps: [[up, knee, r]] },
+    { name: nm + "l", parent: nm + "u", at: knee, caps: [[knee, mid, r * 0.92], [mid, paw, r * 0.95]] },
+  ];
+  const LOKY = {
+    model: "assets/loky.glb", tau: 0.08, pitch: 0.12,   // Loky ya tiene la boca abierta: sin abertura extra (su boca no tiene 'line')
+    view: { w: 1.45, top: 1.35, bottom: -0.06 },
+    bones: [
+      { name: "root", at: [0, 0, 0] },
+      { name: "hips", parent: "root", at: [0, 0.42, -0.1], caps: [[[0, 0.42, -0.06], [0, 0.42, -0.28], 0.17]] },
+      { name: "chest", parent: "hips", at: [0, 0.42, -0.02], caps: [[[0, 0.42, -0.02], [0, 0.45, 0.17], 0.17]] },
+      { name: "neck", parent: "chest", at: [0, 0.52, 0.18], caps: [[[0, 0.52, 0.18], [0, 0.66, 0.25], 0.11]] },
+      { name: "head", parent: "neck", at: [0, 0.64, 0.25], caps: [[[0.03, 0.78, 0.27], [0.03, 0.74, 0.42], 0.15]] },
+      { name: "earL", parent: "head", at: [-0.12, 0.9, 0.28], caps: [[[-0.14, 0.92, 0.28], [-0.2, 1.0, 0.27], 0.055]] },
+      { name: "earR", parent: "head", at: [0.13, 0.9, 0.28], caps: [[[0.15, 0.9, 0.28], [0.23, 0.83, 0.28], 0.055]] },
+      { name: "tail1", parent: "hips", at: [0, 0.45, -0.3], caps: [[[0, 0.45, -0.3], [0, 0.5, -0.42], 0.04]] },
+      { name: "tail2", parent: "tail1", at: [0, 0.5, -0.42], caps: [[[0, 0.5, -0.42], [0, 0.6, -0.47], 0.035]] },
+      ...leg("FL", "chest", [-0.15, 0.38, 0.2], [-0.17, 0.2, 0.23], [-0.18, 0.1, 0.25], [-0.19, 0.02, 0.27], 0.06),
+      ...leg("FR", "chest", [0.12, 0.38, 0.14], [0.11, 0.2, 0.16], [0.1, 0.1, 0.17], [0.1, 0.02, 0.18], 0.06),
+      ...leg("HL", "hips", [-0.12, 0.36, -0.2], [-0.12, 0.2, -0.17], [-0.12, 0.12, -0.26], [-0.12, 0.02, -0.23], 0.065),
+      ...leg("HR", "hips", [0.12, 0.36, -0.2], [0.12, 0.2, -0.17], [0.12, 0.12, -0.26], [0.12, 0.02, -0.23], 0.065),
+    ],
+    eyes: [{ at: [-0.03, 0.79], r: [0.032, 0.03] }, { at: [0.116, 0.767], r: [0.032, 0.03] }],
+    mouth: { at: [0.028, 0.634], r: [0.065, 0.045], open: 0.016 },
+    pose(t, dt, st) {
+      const S = this.s; if (S.ph === undefined) Object.assign(S, { ph: 0, blinkAt: 1.5 });
+      const R = ease(S, "R", st.running ? 1 : 0, 8, dt), T = ease(S, "T", st.trotting ? 1 : 0, 8, dt), H = ease(S, "H", st.happy ? 1 : 0, 5, dt);
+      const A = min(1, R + 0.65 * T), idle = max(0, 1 - R - T - H);
+      S.ph += dt * 2 * PI * (R * 3.0 + T * 2.2 + 0.0001) / max(0.0001, R + T + 0.0001);
+      const p = S.ph, s = sin(p);
+      const hu = (t % 1.4) / 1.4, hop = hu > 0.3 && hu < 0.62 ? sin(PI * (hu - 0.3) / 0.32) : 0;
+      const wag = sin(t * 2 * PI * 3.4);
+      // galope: patas delanteras juntas y traseras juntas (con desfase); trote: diagonales
+      const gF = R * sin(p), gF2 = R * sin(p + 0.35), gH = R * sin(p + PI), gH2 = R * sin(p + PI + 0.35);
+      const tA = T * sin(p), tB = T * sin(p + PI);
+      const lift = A * 0.08 * abs(sin(p)) + H * 0.12 * hop;
+      const yaw = ease(S, "yaw", st.running || st.trotting ? -PI / 2 : st.happy ? -0.3 : 0, 6, dt);
+      let blink = 0;
+      if (t > S.blinkAt) { const u = (t - S.blinkAt) / 0.15; if (u < 1) blink = sin(u * PI); else S.blinkAt = t + 2 + Math.random() * 3; }
+      return {
+        root: [0, 0, 0, lift],
+        hips: [R * 0.12 * sin(p + 0.6), H * 0.18 * wag * (1 - hop), 0],
+        chest: [-R * 0.14 * sin(p + 0.6), 0, 0],
+        neck: [-A * 0.12 * sin(2 * p) - H * 0.1 * hop, 0, 0],
+        head: [A * 0.1 * sin(p - 0.5) + idle * 0.05 * sin(t * 1.1), idle * 0.25 * sin(t * 0.6) + H * 0.15 * sin(t * 2.2), H * 0.12 * sin(t * 2.3)],
+        earL: [A * 0.35 * sin(p - 1) + H * 0.25 * hop, 0, -0.1 * sin(t * 6) * H],
+        earR: [A * 0.35 * sin(p - 1) + H * 0.25 * hop, 0, 0.1 * sin(t * 6) * H],
+        tail1: [-A * 0.5 - H * 0.2, H * 0.7 * wag + idle * 0.35 * sin(t * 6) + A * 0.15 * sin(2 * p), 0],
+        tail2: [-A * 0.2, H * 0.4 * wag + idle * 0.2 * sin(t * 6 + 0.5), 0],
+        FLu: [-0.7 * gF - 0.45 * tA - H * 0.35 * hop, 0, 0], FLl: [0.6 * max(0, -gF) * 1.2 + 0.5 * max(0, -tA), 0, 0],
+        FRu: [-0.7 * gF2 - 0.45 * tB - H * 0.35 * hop, 0, 0], FRl: [0.6 * max(0, -gF2) * 1.2 + 0.5 * max(0, -tB), 0, 0],
+        HLu: [-0.55 * gH - 0.4 * tB + H * 0.15 * hop, 0, 0], HLl: [-0.5 * max(0, gH) - 0.4 * max(0, tB), 0, 0],
+        HRu: [-0.55 * gH2 - 0.4 * tA + H * 0.15 * hop, 0, 0], HRl: [-0.5 * max(0, gH2) - 0.4 * max(0, tA), 0, 0],
+        yaw, blink, mouth: H * (0.4 + 0.3 * sin(t * 8)), lift,
+      };
+    },
+  };
+  return { GARIN, LEO, MAR, MORITA, LOKY };
+})();
+
+</script>
+<script>
+"use strict";
+/* =========================================================
+   CONTEO — juego de conteo con Morita, Garín, Leo y Mar
+   Capas: CONFIG (datos) · CONTENEDORES (geometría pura) · Domain (reglas) · Audio · UI
+   Agregar un personaje = agregar una entrada en CHARACTERS (+ su definición en characters.js).
+   ========================================================= */
+
+// ---------- CONFIG ----------
+const RANGES = [5, 10, 15, 20, 25, 30];
+const STAGE = { w: 1600, h: 900 };
+const SCATTER = { x1: 575, x2: 1150, y1: 300, y2: 870 };        // zona central donde aparecen los objetos
+const NUMBER_WORDS = MF_FR ? ["", "Un", "Deux", "Trois", "Quatre", "Cinq", "Six", "Sept", "Huit", "Neuf", "Dix", "Onze", "Douze", "Treize", "Quatorze", "Quinze", "Seize", "Dix-sept", "Dix-huit", "Dix-neuf", "Vingt", "Vingt et un", "Vingt-deux", "Vingt-trois", "Vingt-quatre", "Vingt-cinq", "Vingt-six", "Vingt-sept", "Vingt-huit", "Vingt-neuf", "Trente"] : MF_PT ? ["", "Um", "Dois", "Três", "Quatro", "Cinco", "Seis", "Sete", "Oito", "Nove", "Dez", "Onze", "Doze", "Treze", "Catorze", "Quinze", "Dezesseis", "Dezessete", "Dezoito", "Dezenove", "Vinte", "Vinte e um", "Vinte e dois", "Vinte e três", "Vinte e quatro", "Vinte e cinco", "Vinte e seis", "Vinte e sete", "Vinte e oito", "Vinte e nove", "Trinta"] : MF_EN ? ["", "One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine", "Ten", "Eleven", "Twelve", "Thirteen", "Fourteen", "Fifteen", "Sixteen", "Seventeen", "Eighteen", "Nineteen", "Twenty", "Twenty-one", "Twenty-two", "Twenty-three", "Twenty-four", "Twenty-five", "Twenty-six", "Twenty-seven", "Twenty-eight", "Twenty-nine", "Thirty"] : ["", "Uno","Dos","Tres","Cuatro","Cinco","Seis","Siete","Ocho","Nueve","Diez",
+  "Once","Doce","Trece","Catorce","Quince","Dieciséis","Diecisiete","Dieciocho","Diecinueve","Veinte",
+  "Veintiuno","Veintidós","Veintitrés","Veinticuatro","Veinticinco","Veintiséis","Veintisiete","Veintiocho","Veintinueve","Treinta"];
+const NUMBER_COLORS = ["#e9568a","#22a6b3","#f29b1d","#8a4fd0","#3aa356","#e2433b"];
+const BOOK_COLORS = ["#c94a3a", "#2f7fb8", "#3c9a5b", "#e09a2a", "#8a4fb0", "#d0577f"];
+const FISH_COLORS = ["#ff9a3c", "#ffcf3f", "#5fb8e8", "#ff7aa2", "#7fd16b"];
+
+const CHARACTERS = {
+  morita: {
+    name: "Morita", def: "MORITA", box: { w: 275, h: 560 }, stopX: 1370, voice: 1.25,
+    bg: "assets/bg_morita.webp", ambient: "butterflies", container: "basket",
+    variants: [
+      { id: "moras", symbols: ["mora"], label: (MF_FR ? "mûres" : MF_PT ? "amoras" : MF_EN ? "berries" : "moras"), phrase: (MF_FR ? "Coucou ! Mets dans le panier toutes les mûres que tu vois à l'écran." : MF_PT ? "Oi! Coloque na cesta todas as amoras que você vê na tela." : MF_EN ? "Hi! Put all the berries you see on the screen in the basket." : "¡Hola! Coloca en la canasta todas las moras que aparecen en la pantalla.") },
+      { id: "flores", symbols: ["flor"], label: (MF_FR ? "fleurs" : MF_PT ? "flores" : MF_EN ? "flowers" : "flores"), phrase: (MF_FR ? "Coucou ! Mets dans le panier toutes les fleurs que tu vois à l'écran." : MF_PT ? "Oi! Coloque na cesta todas as flores que você vê na tela." : MF_EN ? "Hi! Put all the flowers you see on the screen in the basket." : "¡Hola! Coloca en la canasta todas las flores que aparecen en la pantalla.") },
+    ],
+  },
+  garin: {
+    name: "Garín", def: "GARIN", box: { w: 308, h: 590 }, stopX: 1380, voice: 1.05,
+    bg: "assets/bg_garin.webp", ambient: "motes", container: "shelf",
+    variants: [
+      { id: "libros", symbols: ["libro"], colors: BOOK_COLORS, kind: "book", label: (MF_FR ? "livres" : MF_PT ? "livros" : MF_EN ? "books" : "libros"), phrase: (MF_FR ? "Coucou ! Range sur l'étagère tous les livres que tu vois à l'écran." : MF_PT ? "Oi! Coloque na estante todos os livros que você vê na tela." : MF_EN ? "Hi! Put all the books you see on the screen on the bookshelf." : "¡Hola! Coloca en el librero todos los libros que aparecen en la pantalla.") },
+      { id: "juguetes", symbols: ["pelota", "osito", "cubo"], label: (MF_FR ? "jouets" : MF_PT ? "brinquedos" : MF_EN ? "toys" : "juguetes"), phrase: (MF_FR ? "Coucou ! Range sur l'étagère tous les jouets que tu vois à l'écran." : MF_PT ? "Oi! Coloque na estante todos os brinquedos que você vê na tela." : MF_EN ? "Hi! Put all the toys you see on the screen on the bookshelf." : "¡Hola! Coloca en el librero todos los juguetes que aparecen en la pantalla.") },
+    ],
+  },
+  leo: {
+    name: "Leo", def: "LEO", box: { w: 304, h: 590 }, stopX: 1380, voice: 0.95,
+    bg: "assets/bg_leo.webp", ambient: "butterflies", container: "grass",
+    variants: [
+      { id: "huellas", symbols: ["huella"], label: (MF_FR ? "empreintes" : MF_PT ? "pegadas" : MF_EN ? "paw prints" : "huellas"), phrase: (MF_FR ? "Coucou ! Rassemble dans le cercle toutes les empreintes que tu vois à l'écran." : MF_PT ? "Oi! Junte no círculo todas as pegadas que você vê na tela." : MF_EN ? "Hi! Gather all the paw prints you see on the screen in the circle." : "¡Hola! Junta en el círculo todas las huellas que aparecen en la pantalla.") },
+      { id: "frascos", symbols: ["leche"], label: (MF_FR ? "bouteilles de lait" : MF_PT ? "frascos de leite" : MF_EN ? "milk bottles" : "frascos de leche"), phrase: (MF_FR ? "Coucou ! Rassemble dans le cercle toutes les bouteilles de lait que tu vois à l'écran." : MF_PT ? "Oi! Junte no círculo todos os frascos de leite que você vê na tela." : MF_EN ? "Hi! Gather all the milk bottles you see on the screen in the circle." : "¡Hola! Junta en el círculo todos los frascos de leche que aparecen en la pantalla.") },
+    ],
+  },
+  mar: {
+    name: "Mar", def: "MAR", box: { w: 414, h: 620 }, stopX: 1385, voice: 1.35,
+    bg: "assets/bg_mar.webp", ambient: "bubbles", container: "sand",
+    variants: [
+      { id: "conchas", symbols: ["concha"], label: (MF_FR ? "coquillages" : MF_PT ? "conchas" : MF_EN ? "shells" : "conchas"), phrase: (MF_FR ? "Coucou ! Rassemble dans le cercle tous les coquillages que tu vois à l'écran." : MF_PT ? "Oi! Junte no círculo todas as conchas que você vê na tela." : MF_EN ? "Hi! Gather all the shells you see on the screen in the circle." : "¡Hola! Junta en el círculo todas las conchas que aparecen en la pantalla.") },
+      { id: "peces", symbols: ["pez"], colors: FISH_COLORS, label: (MF_FR ? "poissons" : MF_PT ? "peixes" : MF_EN ? "fish" : "peces"), phrase: (MF_FR ? "Coucou ! Rassemble dans le cercle tous les poissons que tu vois à l'écran." : MF_PT ? "Oi! Junte no círculo todos os peixes que você vê na tela." : MF_EN ? "Hi! Gather all the fish you see on the screen in the circle." : "¡Hola! Junta en el círculo todos los peces que aparecen en la pantalla.") },
+    ],
+  },
+};
+
+// ---------- CONTENEDORES (geometría pura + dibujo) ----------
+/** Canasta: montón por filas, todo visible. */
+function pileLayout(n, b = { cx: 250, rimY: 650, innerW: 330, maxPileH: 330 }) {
+  for (let cols = 2; cols <= 12; cols++) {
+    const size = Math.min(110, b.innerW / ((cols - 1) * 0.88 + 1));
+    const caps = []; let total = 0;
+    for (let i = 0; total < n; i++) { const c = Math.max(cols - Math.floor(i / 2), 2); caps.push(c); total += c; }
+    const height = (caps.length - 1) * size * 0.74 + size;
+    if (height > b.maxPileH && cols < 12) continue;
+    const slots = []; let left = n;
+    caps.forEach((cap, row) => {
+      const k = Math.min(cap, left); left -= k;
+      for (let j = 0; j < k; j++) slots.push({
+        x: b.cx + (j - (k - 1) / 2) * size * 0.88 + (row % 2 ? size * 0.12 : 0),
+        y: b.rimY - size * 0.18 - row * size * 0.74, size, rot: (Math.random() - 0.5) * 16 });
+    });
+    return slots;
+  }
+  throw new Error("No cabe el montón");
+}
+/** Librero: repisas de 5 lugares (se llena repisa por repisa, de izquierda a derecha). */
+const SHELF = { x0: 40, x1: 480, top: 300, bottom: 880, inX0: 66, inX1: 454, inTop: 332, inBottom: 858 };
+function shelfGeometry(n) {
+  const S = Math.min(6, Math.max(2, Math.ceil(n / 5)));
+  const sp = (SHELF.inBottom - SHELF.inTop) / S;
+  return { S, sp, boards: Array.from({ length: S }, (_, k) => SHELF.inTop + sp * (k + 1)) };
+}
+function shelfLayout(n, kind) {
+  const { boards, sp } = shelfGeometry(n), slotW = (SHELF.inX1 - SHELF.inX0) / 5;
+  const size = Math.min(sp * 0.86, kind === "book" ? 122 : slotW * 1.02);
+  return Array.from({ length: n }, (_, i) => {
+    const shelf = Math.floor(i / 5), j = i % 5;
+    return { x: SHELF.inX0 + (j + 0.5) * slotW, y: boards[shelf] - size / 2 - 2, size, rot: kind === "book" ? (Math.random() - 0.5) * 3 : (Math.random() - 0.5) * 8 };
+  });
+}
+/** Círculo para agrupar: filas de 5 (marco de cinco), de arriba hacia abajo y de izquierda a derecha. */
+const CIRCLE = { cx: 285, cy: 690, rx: 262, ry: 186 };
+function circleLayout(n) {
+  const R = Math.ceil(n / 5), c = CIRCLE;
+  const cell = Math.min(98, (2 * c.rx * 0.8) / 5, (2 * c.ry * 0.8) / (R * 0.92 + 0.08));
+  return Array.from({ length: n }, (_, i) => {
+    const row = Math.floor(i / 5), j = i % 5;
+    return { x: c.cx + (j - 2) * cell, y: c.cy + (row - (R - 1) / 2) * cell * 0.92, size: cell * 0.92, rot: (Math.random() - 0.5) * 14 };
+  });
+}
+
+const BASKET_BACK = `<svg viewBox="0 0 380 280" style="left:60px;top:590px;width:380px;height:280px">
+  <ellipse cx="190" cy="52" rx="178" ry="40" fill="#6b4320"/><ellipse cx="190" cy="58" rx="160" ry="30" fill="#4d2f15"/>
+  <path d="M60 52 C60 -60 320 -60 320 52" fill="none" stroke="#8a5a2c" stroke-width="18" stroke-linecap="round"/>
+  <path d="M60 52 C60 -60 320 -60 320 52" fill="none" stroke="#c48a52" stroke-width="7" stroke-linecap="round" stroke-dasharray="14 10"/></svg>`;
+const BASKET_FRONT = `<svg viewBox="0 0 380 280" style="left:60px;top:590px;width:380px;height:280px">
+  <defs><pattern id="weave" width="36" height="24" patternUnits="userSpaceOnUse"><rect width="36" height="24" fill="#c38d50"/>
+  <path d="M0 12 Q9 2 18 12 T36 12" stroke="#9b6532" stroke-width="5" fill="none"/><path d="M0 24 Q9 14 18 24 T36 24" stroke="#e0b077" stroke-width="3" fill="none"/></pattern></defs>
+  <path d="M12 60 C24 170 52 250 110 266 L270 266 C328 250 356 170 368 60 C300 98 80 98 12 60Z" fill="url(#weave)" stroke="#7a4f2a" stroke-width="5"/>
+  <path d="M12 60 C80 98 300 98 368 60" fill="none" stroke="#8a5a2c" stroke-width="16" stroke-linecap="round"/>
+  <path d="M12 60 C80 98 300 98 368 60" fill="none" stroke="#dcaa6e" stroke-width="6" stroke-linecap="round" stroke-dasharray="16 10"/>
+  <path d="M40 200 C120 226 260 226 340 200" fill="none" stroke="#9b6532" stroke-width="5" opacity=".6"/></svg>`;
+
+function shelfSvg(n) {
+  const { boards } = shelfGeometry(n), S = SHELF, W = S.x1 - S.x0, H = S.bottom - S.top;
+  const loc = y => y - S.top, lx = x => x - S.x0;
+  let s = `<svg viewBox="0 0 ${W} ${H + 20}" style="left:${S.x0}px;top:${S.top - 20}px;width:${W}px;height:${H + 20}px">
+    <defs><linearGradient id="shWood" x1="0" x2="1"><stop offset="0" stop-color="#8a5a33"/><stop offset=".5" stop-color="#a87443"/><stop offset="1" stop-color="#7a4b28"/></linearGradient>
+    <linearGradient id="shBack" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5a3a22"/><stop offset="1" stop-color="#3f2716"/></linearGradient></defs>
+    <rect x="${lx(S.inX0) - 4}" y="${loc(S.inTop) + 16}" width="${S.inX1 - S.inX0 + 8}" height="${S.inBottom - S.inTop + 8}" fill="url(#shBack)"/>
+    <g stroke="#2e1c10" stroke-width="1.5" opacity=".35">${[1, 2, 3, 4].map(k => `<path d="M${lx(S.inX0) + k * (S.inX1 - S.inX0) / 5} ${loc(S.inTop) + 20} V${loc(S.inBottom) + 20}"/>`).join("")}</g>
+    <rect x="0" y="20" width="26" height="${H}" rx="4" fill="url(#shWood)" stroke="#4a2b14" stroke-width="3"/>
+    <rect x="${W - 26}" y="20" width="26" height="${H}" rx="4" fill="url(#shWood)" stroke="#4a2b14" stroke-width="3"/>
+    <path d="M-6 30 Q${W / 2} 0 ${W + 6} 30 V48 H-6Z" fill="#9a6838" stroke="#4a2b14" stroke-width="3"/>
+    <text x="${W / 2}" y="40" text-anchor="middle" font-family="Baloo 2, sans-serif" font-weight="800" font-size="20" fill="#ffe7b0">LIBRERO</text>`;
+  boards.forEach(y => { s += `<rect x="20" y="${loc(y) + 20}" width="${W - 40}" height="16" rx="3" fill="#b07a45" stroke="#4a2b14" stroke-width="3"/><path d="M24 ${loc(y) + 24} H${W - 24}" stroke="#d9a66b" stroke-width="3"/>`; });
+  return s + `<rect x="10" y="${H + 2}" width="${W - 20}" height="16" rx="3" fill="#7a4b28" stroke="#4a2b14" stroke-width="3"/></svg>`;
+}
+function circleSvg(type) {
+  const c = CIRCLE, grass = type === "grass";
+  const W = c.rx * 2 + 60, H = c.ry * 2 + 60, ox = c.cx - c.rx - 30, oy = c.cy - c.ry - 30;
+  let ring = "";
+  for (let i = 0; i < 36; i++) {
+    const a = i / 36 * Math.PI * 2, x = 30 + c.rx + Math.cos(a) * (c.rx + 6), y = 30 + c.ry + Math.sin(a) * (c.ry + 5);
+    ring += grass
+      ? (i % 3 ? `<circle cx="${x}" cy="${y}" r="7" fill="${["#fff6f0", "#f7d36b", "#c9b4ef"][i % 3]}" stroke="#8a7a5a" stroke-width="1.2"/><circle cx="${x}" cy="${y}" r="2.6" fill="#e2a72e"/>` : `<ellipse cx="${x}" cy="${y}" rx="11" ry="6" fill="#6c9b40" transform="rotate(${a * 57} ${x} ${y})"/>`)
+      : `<ellipse cx="${x}" cy="${y}" rx="${10 + (i % 3) * 3}" ry="${7 + (i % 2) * 2}" fill="${["#b8b2a6", "#d4cdbf", "#9f998d"][i % 3]}" stroke="#77716a" stroke-width="1.5"/>`;
+  }
+  return `<svg viewBox="0 0 ${W} ${H}" style="left:${ox}px;top:${oy}px;width:${W}px;height:${H}px">
+    <ellipse cx="${30 + c.rx}" cy="${30 + c.ry + 8}" rx="${c.rx + 10}" ry="${c.ry + 8}" fill="rgba(60,50,20,.18)"/>
+    <ellipse cx="${30 + c.rx}" cy="${30 + c.ry}" rx="${c.rx}" ry="${c.ry}" fill="${grass ? "#c5e39a" : "#f3e2b6"}" stroke="${grass ? "#7fb553" : "#d6bf86"}" stroke-width="6"/>
+    <ellipse cx="${30 + c.rx}" cy="${30 + c.ry}" rx="${c.rx - 26}" ry="${c.ry - 22}" fill="none" stroke="${grass ? "#b2d886" : "#ead39c"}" stroke-width="4" stroke-dasharray="10 12"/>
+    ${ring}</svg>`;
+}
+
+const CONTAINERS = {
+  basket: { word: (MF_FR ? "panier" : MF_PT ? "cesta" : MF_EN ? "basket" : "canasta"), layout: n => pileLayout(n), drop: { x1: 30, x2: 470, y1: 330, y2: 880 }, number: { x: 250, y: 230 },
+            glow: { x: 40, y: 380, w: 420, h: 500 }, back: () => BASKET_BACK, front: () => BASKET_FRONT },
+  shelf:  { word: (MF_FR ? "étagère" : MF_PT ? "estante" : MF_EN ? "bookshelf" : "librero"), layout: (n, v) => shelfLayout(n, v.kind), drop: { x1: 20, x2: 505, y1: 260, y2: 890 }, number: { x: 260, y: 215 },
+            glow: { x: 0, y: 260, w: 520, h: 640 }, back: n => shelfSvg(n), front: () => "" },
+  grass:  { word: (MF_FR ? "cercle" : MF_PT ? "círculo" : MF_EN ? "circle" : "círculo"), layout: n => circleLayout(n), drop: { x1: 0, x2: 570, y1: 460, y2: 895 }, number: { x: 285, y: 390 },
+            glow: { x: -10, y: 470, w: 590, h: 440 }, back: () => circleSvg("grass"), front: () => "" },
+  sand:   { word: (MF_FR ? "cercle" : MF_PT ? "círculo" : MF_EN ? "circle" : "círculo"), layout: n => circleLayout(n), drop: { x1: 0, x2: 570, y1: 460, y2: 895 }, number: { x: 285, y: 390 },
+            glow: { x: -10, y: 470, w: 590, h: 440 }, back: () => circleSvg("sand"), front: () => "" },
+};
+
+// ---------- DOMAIN (sin DOM: fácil de probar) ----------
+/** Ronda de conteo: valida rangos, evita doble conteo y dispara "completada" una sola vez. */
+class CountingRound {
+  constructor(target) {
+    if (!RANGES.includes(target)) throw new RangeError(`Cantidad no válida: ${target}`);
+    this.target = target; this.count = 0; this.placed = new Set(); this.completed = false;
+  }
+  /** @returns {{count:number, completed:boolean}|null} null si el objeto ya estaba contado o la ronda terminó */
+  place(objectId) {
+    if (this.completed || this.placed.has(objectId)) return null;
+    this.placed.add(objectId); this.count += 1;
+    if (this.count === this.target) this.completed = true;
+    return { count: this.count, completed: this.completed };
+  }
+}
+/** Elige variante al azar sin repetir la misma más de 2 rondas seguidas. */
+function pickVariant(variants, history) {
+  const [a, b] = history.slice(-2);
+  const options = (a && a === b) ? variants.filter(v => v.id !== a) : variants;
+  return options[Math.floor(Math.random() * options.length)];
+}
+/** Dispersión sin encimarse: cuadrícula con jitter, celdas elegidas al azar. */
+function scatterLayout(n, area = SCATTER) {
+  const w = area.x2 - area.x1, h = area.y2 - area.y1;
+  const cols = Math.max(1, Math.round(Math.sqrt(n * w / h))), rows = Math.ceil(n / cols) + (n > 6 ? 1 : 0);
+  const cw = w / cols, ch = h / rows, size = Math.min(150, Math.min(cw, ch) * 0.92);
+  const cells = []; for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) cells.push([r, c]);
+  for (let i = cells.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [cells[i], cells[j]] = [cells[j], cells[i]]; }
+  return cells.slice(0, n).map(([r, c]) => ({
+    x: area.x1 + (c + 0.5 + (Math.random() - 0.5) * 0.2) * cw,
+    y: area.y1 + (r + 0.5 + (Math.random() - 0.5) * 0.2) * ch,
+    size, rot: (Math.random() - 0.5) * 24,
+  }));
+}
+const inRect = (r, x, y) => x > r.x1 && x < r.x2 && y > r.y1 && y < r.y2;
+
+// ---------- AUDIO (voz del navegador + efectos con WebAudio) ----------
+const Sound = (() => {
+  let voice = null, ctx = null;
+  const synth = window.speechSynthesis;
+  function chooseVoice() {
+    if (!synth) return;
+    const vs = synth.getVoices().filter(v => /^es/i.test(v.lang));
+    const pref = ["es-MX", "es-US", "es-419", "es-ES"];
+    voice = vs.sort((a, b) => (pref.indexOf(a.lang) + 99) % 99 - (pref.indexOf(b.lang) + 99) % 99)[0] || null;
+  }
+  if (synth) { chooseVoice(); synth.addEventListener?.("voiceschanged", chooseVoice); }
+  function unlock() {
+    try { ctx = ctx || new (window.AudioContext || window.webkitAudioContext)(); ctx.resume(); } catch (_) {}
+    try { if (synth) { const u = new SpeechSynthesisUtterance(" "); u.volume = 0; synth.speak(u); } } catch (_) {}
+  }
+  /** Habla y resuelve al terminar (con tiempo límite por si el navegador no avisa). */
+  function say(text, { interrupt = true, rate = 0.92, pitch = 1.25, onStart, onEnd } = {}) {
+    return new Promise(resolve => {
+      let done = false;
+      const finish = () => { if (done) return; done = true; onEnd?.(); resolve(); };
+      const fallback = setTimeout(finish, Math.max(1100, text.length * 80));
+      if (!synth) { onStart?.(); return; }
+      try {
+        if (interrupt) synth.cancel();
+        const u = new SpeechSynthesisUtterance(text);
+        u.lang = voice?.lang || "es-MX"; if (voice) u.voice = voice;
+        u.rate = rate; u.pitch = pitch;
+        u.onstart = () => onStart?.();
+        u.onend = () => { clearTimeout(fallback); finish(); };
+        u.onerror = () => { clearTimeout(fallback); finish(); };
+        synth.speak(u);
+        setTimeout(() => onStart?.(), 60);
+      } catch (_) { onStart?.(); }
+    });
+  }
+  // ---- Grabaciones de voz por personaje (assets/voz/<personaje>/<id>.mp3, listadas en VOICE_CLIPS por build.py) ----
+  const buffers = new Map();
+  let current = null;
+  const clipUrl = (who, id) => (typeof VOICE_CLIPS !== "undefined" && VOICE_CLIPS[who] && VOICE_CLIPS[who].includes(id)) ? `assets/${MF_FR ? "voz-fr" : MF_PT ? "voz-pt" : MF_EN ? "voz-en" : "voz"}/${who}/${id}.mp3` : null;
+  function load(url) {
+    if (!buffers.has(url)) buffers.set(url, fetch(url).then(r => { if (!r.ok) throw new Error(r.status); return r.arrayBuffer(); })
+      .then(b => new Promise((ok, ko) => (ctx || (unlock(), ctx)).decodeAudioData(b, ok, ko))));
+    return buffers.get(url);
+  }
+  /** Precarga las grabaciones de un personaje para que suenen sin demora. */
+  function preload(who) { if (typeof VOICE_CLIPS === "undefined" || !VOICE_CLIPS[who] || !ctx) return; for (const id of VOICE_CLIPS[who]) load(`assets/${MF_FR ? "voz-fr" : MF_PT ? "voz-pt" : MF_EN ? "voz-en" : "voz"}/${who}/${id}.mp3`).catch(() => {}); }
+  /**
+   * Envolvente de volumen (60 valores por segundo, 0–1) de una grabación: abre la boca en las sílabas
+   * fuertes y la cierra en las pausas. Se calcula una vez por grabación.
+   */
+  const envelopes = new WeakMap();
+  function envelope(buf) {
+    if (envelopes.has(buf)) return envelopes.get(buf);
+    const data = buf.getChannelData(0), step = Math.round(buf.sampleRate / 60), n = Math.ceil(data.length / step), rms = new Float32Array(n);
+    for (let i = 0; i < n; i++) { let s = 0; const a = i * step, b = Math.min(data.length, a + step); for (let j = a; j < b; j++) s += data[j] * data[j]; rms[i] = Math.sqrt(s / Math.max(1, b - a)); }
+    const ref = [...rms].sort((x, y) => x - y)[Math.floor(n * 0.95)] || 1, env = new Float32Array(n);
+    for (let i = 0; i < n; i++) env[i] = Math.pow(Math.min(1, Math.max(0, (rms[i] / ref - 0.1) / 0.9)), 0.7);
+    envelopes.set(buf, env); return env;
+  }
+  let lipEl = null;
+  function stopClip() { if (current) { try { current.onended = null; current.stop(); } catch (_) {} current = null; } if (lipEl) { lipEl._lipLevel = null; lipEl = null; } }
+  /**
+   * Habla como el personaje: usa su grabación si existe; si no (o si falla), la voz del navegador.
+   * @param who personaje ("morita"); @param id grabación ("instr_moras", "num_07", "felicidades", "nombre")
+   */
+  function speak(who, id, text, opts = {}) {
+    const url = clipUrl(who, id);
+    if (!url || !ctx) return say(text, opts);
+    stopClip(); try { synth?.cancel(); } catch (_) {}
+    return load(url).then(buf => new Promise(resolve => {
+      ctx.resume();
+      const src = ctx.createBufferSource(); src.buffer = buf; src.connect(ctx.destination);
+      // boca sincronizada: el personaje (opts.mouth) lee el volumen de la grabación en cada cuadro
+      const el = opts.mouth, env = el ? envelope(buf) : null, t0 = ctx.currentTime + 0.01;
+      let done = false; const finish = () => { if (done) return; done = true; if (current === src) current = null; if (el && lipEl === el) { el._lipLevel = null; lipEl = null; } opts.onEnd?.(); resolve(); };
+      if (el) { el._lipLevel = () => env[Math.floor((ctx.currentTime - t0 + 0.05) * 60)] || 0; lipEl = el; }   // 50 ms de anticipación: la boca se adelanta un poco al sonido, como al hablar
+      src.onended = finish; current = src; src.start(t0); opts.onStart?.();
+      setTimeout(finish, buf.duration * 1000 + 400);   // por si el navegador no avisa el final
+    }), () => say(text, opts));
+  }
+  function tone(freqs, dur = 0.12, type = "sine", gain = 0.18) {
+    if (!ctx) return;
+    const t0 = ctx.currentTime, o = ctx.createOscillator(), g = ctx.createGain();
+    o.type = type; o.frequency.setValueAtTime(freqs[0], t0);
+    if (freqs[1]) o.frequency.exponentialRampToValueAtTime(freqs[1], t0 + dur);
+    g.gain.setValueAtTime(gain, t0); g.gain.exponentialRampToValueAtTime(0.001, t0 + dur);
+    o.connect(g).connect(ctx.destination); o.start(t0); o.stop(t0 + dur + 0.02);
+  }
+  return {
+    unlock, say, speak, preload,
+    pick: () => tone([520, 780], 0.09),
+    drop: () => { tone([300, 140], 0.16, "triangle", 0.25); setTimeout(() => tone([900, 1300], 0.08, "sine", 0.1), 60); },
+    back: () => tone([420, 260], 0.22, "sine", 0.12),
+    bark: () => { tone([600, 380], 0.12, "square", 0.08); setTimeout(() => tone([650, 400], 0.12, "square", 0.08), 180); },
+    cancel: () => { stopClip(); try { synth?.cancel(); } catch (_) {} },
+  };
+})();
+
+// ---------- UI helpers ----------
+const $ = s => document.querySelector(s);
+const wait = ms => new Promise(r => setTimeout(r, ms));
+const stage = $("#stage");
+let scale = 1, offX = 0, offY = 0, rotateDismissed = false;
+function fitStage() {
+  const vw = window.innerWidth, vh = window.innerHeight;
+  scale = Math.min(vw / STAGE.w, vh / STAGE.h);
+  offX = (vw - STAGE.w * scale) / 2; offY = (vh - STAGE.h * scale) / 2;
+  stage.style.transform = `translate(${offX}px, ${offY}px) scale(${scale})`;
+  $("#rotate-hint").classList.toggle("on", vh > vw * 1.1 && !rotateDismissed);
+}
+$("#rotate-ok").onclick = () => { rotateDismissed = true; fitStage(); };
+window.addEventListener("resize", fitStage); fitStage();
+const toStage = e => ({ x: (e.clientX - offX) / scale, y: (e.clientY - offY) / scale });
+function place(el, x, y, w, h) { el.style.transform = `translate(${x - w / 2}px, ${y - h}px)`; }
+
+const LOKY_BOX = { w: 143, h: 265 };
+// ---------- PERSONAJES (malla animada; si no hay WebGL se ven fijos) ----------
+const charEls = {};
+const homeEls = {};   // personajes de la pantalla de inicio, para que hablen al elegirlos
+for (const [key, cfg] of Object.entries(CHARACTERS)) {
+  const el = document.createElement("div");
+  el.className = "char"; el.id = "ch-" + key; el.hidden = true;
+  el.setAttribute("role", "img"); el.setAttribute("aria-label", cfg.name);
+  Object.assign(el.style, { width: cfg.box.w + "px", height: cfg.box.h + "px" });
+  $("#bubble").before(el); charEls[key] = el;
+}
+function staticChar(el, src) { el.innerHTML = '<div class="shadow"></div><img src="' + src + '" alt="" style="position:absolute;inset:0;width:100%;height:100%">'; }
+/** Monta un personaje: primero la versión 2D (inmediata) y, si el dispositivo puede, la 3D cuando cargue su modelo. */
+function mount(el, key) {
+  new Puppet.Rig(el, CHARACTER_DEFS[key]);
+  if (typeof Rig3D !== "undefined" && Rig3D && typeof CHARACTER_3D !== "undefined" && CHARACTER_3D[key]) {
+    try { new Rig3D.Rig(el, CHARACTER_3D[key]).promise.catch(err => console.warn("Modelo 3D no disponible:", key, err)); }
+    catch (err) { console.warn("3D no disponible:", err); }
+  }
+}
+try {
+  for (const [key, cfg] of Object.entries(CHARACTERS)) mount(charEls[key], cfg.def);
+  mount($("#loky"), "LOKY");
+  // Pantalla de inicio: los cinco personajes sobre el pasto, de frente, en reposo (respiran, parpadean, miran y Leo saluda)
+  const HOME_SCALE = 0.68, HOME_FLOOR = 652;
+  const cast = [["garin", 330], ["leo", 600], ["mar", 1010], ["morita", 1275], ["loky", 805]];
+  for (const [key, x] of cast) {
+    const def = key === "loky" ? CHARACTER_DEFS.LOKY : CHARACTER_DEFS[CHARACTERS[key].def];
+    const box = key === "loky" ? LOKY_BOX : CHARACTERS[key].box;
+    const el = document.createElement("div");
+    el.className = "char idle";
+    Object.assign(el.style, { width: box.w + "px", height: box.h + "px",
+      transform: `translate(${x - box.w / 2}px, ${HOME_FLOOR + (key === "loky" ? 8 : 0) - box.h}px) scale(${HOME_SCALE})` });
+    $("#home-cast").appendChild(el); homeEls[key] = el;
+    mount(el, key === "loky" ? "LOKY" : CHARACTERS[key].def);
+  }
+  Puppet.start(); if (typeof Rig3D !== "undefined" && Rig3D) Rig3D.start();
+} catch (err) {
+  console.error("Animación no disponible:", err);
+  for (const [key, cfg] of Object.entries(CHARACTERS)) staticChar(charEls[key], CHARACTER_DEFS[cfg.def].tex);
+  staticChar($("#loky"), "assets/loky_tex.webp");
+
+}
+
+// ---------- MENÚ ----------
+const state = { character: "morita", range: null, history: {} };
+const qtyRow = $("#qtys");
+RANGES.forEach(n => {
+  const b = document.createElement("button");
+  b.className = "qty"; b.setAttribute("aria-pressed", "false"); b.setAttribute("aria-label", (MF_FR ? `Compter de 1 à ${n}` : MF_PT ? `Contar de 1 a ${n}` : MF_EN ? `Count from 1 to ${n}` : `Contar del 1 al ${n}`));
+  b.innerHTML = `<b>${n}</b><small>${MF_EN ? "1 to" : MF_FR ? "1 à" : "1 a"} ${n}</small><span class="dots">${"<i></i>".repeat(n / 5)}</span>`;
+  b.onclick = () => {
+    Sound.unlock(); state.range = n;
+    qtyRow.querySelectorAll(".qty").forEach(q => q.setAttribute("aria-pressed", String(q === b)));
+    $("#play").disabled = false;
+    // el menú habla con la voz de Morita (assets/voz/morita/rango_NN.mp3)
+    Sound.speak("morita", "rango_" + String(n).padStart(2, "0"), `${MF_FR ? "De un à" : MF_PT ? "De um a" : MF_EN ? "From one to" : "Del uno al"} ${NUMBER_WORDS[n].toLowerCase()}`, talkingOn(homeEls.morita));
+  };
+  qtyRow.appendChild(b);
+});
+document.querySelectorAll(".tile").forEach(t => t.onclick = () => {
+  Sound.unlock();
+  state.character = t.dataset.char;
+  document.querySelectorAll(".tile").forEach(o => o.setAttribute("aria-pressed", String(o === t)));
+  t.querySelector(".face").animate([{ transform: "scale(1.08)" }, { transform: "scale(1.2) rotate(-6deg)" }, { transform: "scale(1.08)" }], { duration: 400 });
+  Sound.speak(state.character, "nombre", `¡${CHARACTERS[state.character].name}!`, { pitch: CHARACTERS[state.character].voice, ...talkingOn(homeEls[state.character]) });
+});
+$("#play").onclick = () => { Sound.unlock(); startRound(); };
+
+/** Opciones para que un personaje hable: gestos de "hablando" y boca sincronizada con la grabación. */
+function talkingOn(el) {
+  if (!el) return {};
+  return { mouth: el, onStart: () => el.classList.add("talking"), onEnd: () => el.classList.remove("talking") };
+}
+
+// ---------- RONDA ----------
+const els = { loky: $("#loky"), objects: $("#objects"), number: $("#number"), bubble: $("#bubble") };
+let round = null, variant = null, cfg = null, cont = null, slots = [], ready = false, dragging = null, runId = 0, actor = null;
+const FLOOR_Y = 880, LOKY = { w: 143, h: 265 };   // Loky ≈45 % de la altura de Garín, como en la imagen grupal
+
+function resetScene() {
+  runId++; ready = false; dragging = null; Sound.cancel();
+  els.objects.innerHTML = ""; els.number.className = ""; els.number.textContent = "";
+  els.bubble.classList.remove("show");
+  for (const el of Object.values(charEls)) { el.getAnimations().forEach(a => a.cancel()); el.hidden = true; el.className = "char"; }
+  els.loky.getAnimations().forEach(a => a.cancel());
+  els.loky.className = "char"; place(els.loky, 1800, 860, LOKY.w, LOKY.h);
+  $("#halo").classList.remove("on"); $("#congrats").classList.remove("on"); $("#end-actions").classList.remove("on");
+  confetti.stop();
+}
+
+function setupScene() {
+  cfg = CHARACTERS[state.character]; cont = CONTAINERS[cfg.container];
+  $("#bg").src = cfg.bg;
+  $("#game").dataset.ambient = cfg.ambient;
+  $("#cont-back").innerHTML = cont.back(round.target);
+  $("#cont-front").innerHTML = cont.front(round.target);
+  Object.assign($("#cont-glow").style, { left: cont.glow.x + "px", top: cont.glow.y + "px", width: cont.glow.w + "px", height: cont.glow.h + "px" });
+  Object.assign(els.number.style, { left: cont.number.x + "px", top: cont.number.y + "px" });
+  actor = charEls[state.character]; actor.hidden = false; actor.className = "char to-left";
+  place(actor, 1900, FLOOR_Y, cfg.box.w, cfg.box.h);
+  const sym = variant.symbols[0];
+  $("#counter-hud use").setAttribute("href", "#" + sym);
+  $("#counter-hud svg").style.color = variant.colors ? variant.colors[0] : "";
+}
+
+async function startRound() {
+  $("#home").hidden = true; $("#game").hidden = false;
+  resetScene(); const my = runId;
+  const c = CHARACTERS[state.character];
+  const hist = state.history[state.character] || (state.history[state.character] = []);
+  variant = pickVariant(c.variants, hist); hist.push(variant.id);
+  round = new CountingRound(state.range);
+  Sound.preload(state.character);
+  setupScene();
+  slots = cont.layout(state.range, variant);
+  updateHud();
+
+  // 1) el personaje entra caminando desde la derecha y se detiene
+  await wait(400);
+  actor.classList.add("walking");
+  const at = x => `translate(${x - cfg.box.w / 2}px, ${FLOOR_Y - cfg.box.h}px)`;
+  const walk = actor.animate([{ transform: at(1900) }, { transform: at(cfg.stopX) }], { duration: 2500, easing: "linear", fill: "forwards" });
+  await walk.finished; if (my !== runId) return;
+  walk.commitStyles?.(); walk.cancel();
+  actor.classList.remove("walking"); actor.classList.add("idle");
+
+  // 2) instrucción con boca sincronizada
+  await speakInstruction(my); if (my !== runId) return;
+
+  // 3) aparecen los objetos y se habilita el arrastre
+  spawnObjects(); ready = true;
+}
+
+function phraseHtml() {
+  const words = [variant.label, cont.word].map(w => w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"));
+  return variant.phrase.replace(new RegExp(`(${words.join("|")})`, "g"), "<em>$1</em>");
+}
+async function speakInstruction(my) {
+  els.bubble.innerHTML = phraseHtml(); els.bubble.classList.add("show");
+  await Sound.speak(state.character, "instr_" + variant.id, variant.phrase, { pitch: cfg.voice, ...talkingOn(actor) });
+  if (my !== runId) return;
+  await wait(300); els.bubble.classList.remove("show");
+}
+
+function objectSvg(i) {
+  const sym = variant.symbols[i % variant.symbols.length];
+  const color = variant.colors ? variant.colors[i % variant.colors.length] : "";
+  return `<svg viewBox="0 0 100 100" style="color:${color}"><use href="#${sym}"/></svg>`;
+}
+function spawnObjects() {
+  scatterLayout(round.target).forEach((p, i) => {
+    const el = document.createElement("div");
+    el.className = "obj float appear"; el.dataset.id = String(i);
+    el.style.animationDelay = `${i * 40}ms`;
+    el.setAttribute("role", "img"); el.setAttribute("aria-label", variant.label);
+    el.innerHTML = objectSvg(i);
+    el.querySelector("svg").style.animationDelay = `${-Math.random() * 2}s`;
+    el._home = p; setObj(el, p.x, p.y, p.size, p.rot);
+    el.addEventListener("pointerdown", onDown);
+    els.objects.appendChild(el);
+  });
+}
+function setObj(el, x, y, size, rot = 0) {
+  el.style.width = el.style.height = size + "px";
+  el.style.transform = `translate(${x - size / 2}px, ${y - size / 2}px) rotate(${rot}deg)`;
+  el._pos = { x, y, size, rot };
+}
+
+// ---------- ARRASTRAR Y SOLTAR ----------
+function onDown(e) {
+  if (!ready || dragging) return;               // un solo dedo; bloqueado durante la instrucción
+  const el = e.currentTarget; if (el.classList.contains("placed")) return;
+  e.preventDefault(); el.setPointerCapture(e.pointerId);
+  const p = toStage(e);
+  dragging = { el, id: e.pointerId, dx: p.x - el._pos.x, dy: p.y - el._pos.y };
+  el.classList.add("dragging"); el.classList.remove("float", "appear");
+  Sound.pick();
+  el.addEventListener("pointermove", onMove); el.addEventListener("pointerup", onUp); el.addEventListener("pointercancel", onUp);
+}
+function onMove(e) {
+  if (!dragging || e.pointerId !== dragging.id) return;
+  const p = toStage(e), { el } = dragging;
+  const x = Math.max(0, Math.min(STAGE.w, p.x - dragging.dx)), y = Math.max(0, Math.min(STAGE.h, p.y - dragging.dy));
+  setObj(el, x, y, el._pos.size, 0);
+  $("#cont-glow").classList.toggle("on", inRect(cont.drop, x, y));
+  if (actor) actor.dataset.look = String(Math.max(-1, Math.min(1, (x - cfg.stopX) / 650)).toFixed(2));
+}
+function onUp(e) {
+  if (!dragging || e.pointerId !== dragging.id) return;
+  const { el } = dragging; dragging = null;
+  el.removeEventListener("pointermove", onMove); el.removeEventListener("pointerup", onUp); el.removeEventListener("pointercancel", onUp);
+  el.classList.remove("dragging"); $("#cont-glow").classList.remove("on");
+  if (inRect(cont.drop, el._pos.x, el._pos.y)) {
+    const res = round.place(el.dataset.id);
+    if (!res) return;
+    const s = slots[res.count - 1];
+    el.classList.add("placed"); el.style.zIndex = String(10 + res.count);
+    setObj(el, s.x, s.y, s.size, s.rot);
+    Sound.drop(); showNumber(res.count); updateHud(); react();
+    if (res.completed) finishRound(runId);
+  } else {
+    const h = el._home; setObj(el, h.x, h.y, h.size, h.rot);
+    el.classList.add("float"); Sound.back();
+    if (actor) delete actor.dataset.look;
+  }
+}
+/** El personaje celebra cada objeto guardado (rebote corto) y vuelve a mirar al frente. */
+let reactTimer = 0;
+function react() {
+  if (!actor) return;
+  actor.classList.add("react"); clearTimeout(reactTimer);
+  reactTimer = setTimeout(() => { actor.classList.remove("react"); delete actor.dataset.look; }, 520);
+}
+function showNumber(n) {
+  const nEl = els.number;
+  nEl.classList.remove("pop"); void nEl.offsetWidth;   // reinicia la animación
+  nEl.textContent = String(n);
+  nEl.style.color = NUMBER_COLORS[(n - 1) % NUMBER_COLORS.length];
+  nEl.classList.add("pop");
+  Sound.speak(state.character, "num_" + String(n).padStart(2, "0"), NUMBER_WORDS[n], { rate: 1, pitch: Math.min(1.5, cfg.voice + 0.05), ...talkingOn(actor) });
+}
+function updateHud() { $("#hud-text").textContent = `${round.count} / ${round.target}`; }
+
+// ---------- FINAL: Loky + ¡MUCHAS FELICIDADES! ----------
+async function finishRound(my) {
+  ready = false;
+  await wait(1300); if (my !== runId) return;
+  els.number.classList.remove("pop");
+  const L = els.loky; L.className = "char running"; Sound.bark();
+  const at = x => `translate(${x - LOKY.w / 2}px, ${860 - LOKY.h}px)`;
+  const run = L.animate([{ transform: at(1800) }, { transform: at(1020) }], { duration: 1150, easing: "linear", fill: "forwards" });
+  await run.finished; if (my !== runId) return;
+  L.className = "char trotting";
+  const trot = L.animate([{ transform: at(1020) }, { transform: at(800) }], { duration: 950, easing: "cubic-bezier(.2,.6,.4,1)", fill: "forwards" });
+  run.cancel();
+  await trot.finished; if (my !== runId) return;
+  place(L, 800, 860, LOKY.w, LOKY.h); trot.cancel();
+  L.className = "char happy"; Sound.bark();
+  $("#halo").classList.add("on"); $("#congrats").classList.add("on");
+  actor.classList.remove("idle"); actor.classList.add("cheer");
+  confetti.start();
+  Sound.speak(state.character, "felicidades", (MF_FR ? "Bravo !" : MF_PT ? "Parabéns!" : MF_EN ? "Congratulations!" : "¡Muchas felicidades!"), { pitch: Math.min(1.5, cfg.voice + 0.1), ...talkingOn(actor) });
+  await wait(4000); if (my !== runId) return;
+  actor.classList.remove("cheer"); actor.classList.add("idle");
+  $("#end-actions").classList.add("on");
+}
+
+// ---------- Confeti (canvas) ----------
+const confetti = (() => {
+  const cv = $("#confetti"), cx = cv.getContext("2d"); let parts = [], raf = 0;
+  const colors = ["#f2b632", "#e9568a", "#22b3b0", "#8a4fd0", "#6aa04a", "#ff8a3d"];
+  function frame() {
+    cx.clearRect(0, 0, cv.width, cv.height);
+    parts.forEach(p => {
+      p.vy += 0.12; p.x += p.vx; p.y += p.vy; p.a += p.va;
+      if (p.y > 920) { p.y = -20; p.vy = 2 + Math.random() * 3; }
+      cx.save(); cx.translate(p.x, p.y); cx.rotate(p.a); cx.fillStyle = p.c; cx.fillRect(-p.s / 2, -p.s / 4, p.s, p.s / 2); cx.restore();
+    });
+    raf = requestAnimationFrame(frame);
+  }
+  return {
+    start() {
+      if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+      parts = Array.from({ length: 160 }, () => ({ x: 800 + (Math.random() - .5) * 300, y: 300 + Math.random() * 100,
+        vx: (Math.random() - .5) * 14, vy: -6 - Math.random() * 8, a: Math.random() * 6, va: (Math.random() - .5) * .3,
+        s: 12 + Math.random() * 12, c: colors[Math.floor(Math.random() * colors.length)] }));
+      cancelAnimationFrame(raf); frame();
+    },
+    stop() { cancelAnimationFrame(raf); parts = []; cx.clearRect(0, 0, cv.width, cv.height); },
+  };
+})();
+
+// ---------- Botones del juego ----------
+function goHome() { resetScene(); $("#game").hidden = true; $("#home").hidden = false; }
+$("#btn-home").onclick = goHome;
+$("#to-menu").onclick = goHome;
+$("#again").onclick = () => { Sound.unlock(); startRound(); };
+$("#btn-repeat").onclick = () => {
+  if (!variant || !actor || actor.classList.contains("talking")) return;
+  const my = runId;
+  els.bubble.innerHTML = phraseHtml(); els.bubble.classList.add("show");
+  Sound.speak(state.character, "instr_" + variant.id, variant.phrase, { pitch: cfg.voice, mouth: actor, onStart: () => actor.classList.add("talking"),
+    onEnd: () => { actor.classList.remove("talking"); if (my === runId) setTimeout(() => els.bubble.classList.remove("show"), 300); } });
+};
+document.addEventListener("visibilitychange", () => { if (document.hidden) Sound.cancel(); });
+
+// ---------- Auto-pruebas del dominio y de la geometría (consola) ----------
+(function selfTest() {
+  const ok = (c, m) => { if (!c) console.error("✗ " + m); };
+  const r = new CountingRound(5);
+  ok(r.place("a").count === 1, "cuenta 1");
+  ok(r.place("a") === null, "no cuenta dos veces el mismo objeto");
+  ["b", "c", "d"].forEach(id => r.place(id));
+  const last = r.place("e"); ok(last.completed && r.count === 5, "completa al llegar a N");
+  ok(r.place("f") === null, "no excede N");
+  let threw = false; try { new CountingRound(7); } catch { threw = true; } ok(threw, "rango inválido lanza error");
+  for (const [key, c] of Object.entries(CHARACTERS)) {
+    const k = CONTAINERS[c.container];
+    for (const v of c.variants) for (const n of RANGES) {
+      const s = k.layout(n, v); ok(s.length === n, `${key} ${n}: ${s.length} lugares`);
+      ok(s.every(p => inRect(k.drop, p.x, p.y)), `${key} ${n}: todo dentro del contenedor`);
+      ok(new Set(s.map(p => Math.round(p.x) + ":" + Math.round(p.y))).size === n, `${key} ${n}: sin lugares repetidos`);
+    }
+    for (const n of RANGES) ok(scatterLayout(n).every(p => !inRect(k.drop, p.x, p.y)), `${key} ${n}: objetos fuera del contenedor`);
+    const hist = [];
+    for (let i = 0; i < 200; i++) hist.push(pickVariant(c.variants, hist).id);
+    ok(!hist.some((v, i) => i >= 2 && v === hist[i - 1] && v === hist[i - 2]), `${key}: variante no se repite 3 veces`);
+  }
+})();
+
+</script>

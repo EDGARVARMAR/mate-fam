@@ -1,0 +1,459 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Mate Fam — Instructivo para padres</title>
+<link rel="icon" href="img/icono-192.png">
+<style>
+  :root { --morado:#4a2160; --crema:#fff8ea; --amarillo:#ffe14d; --texto:#2a1838; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:#f3ecf7; color:var(--texto); font:17px/1.55 "Baloo 2", system-ui, -apple-system, "Segoe UI", sans-serif; }
+  header { position:sticky; top:0; z-index:2; display:flex; flex-wrap:wrap; gap:8px; align-items:center; justify-content:space-between;
+    padding:10px max(14px, env(safe-area-inset-left)); background:var(--morado); color:#fff; }
+  header a, header button { font:inherit; font-weight:700; border:0; border-radius:20px; padding:4px 14px; cursor:pointer; text-decoration:none; }
+  header a { background:var(--crema); color:var(--morado); }
+  .idiomas { display:flex; gap:6px; flex-wrap:wrap; }
+  .idiomas button { background:#6d3a8a; color:#fff; }
+  .idiomas button[aria-pressed="true"] { background:var(--amarillo); color:var(--morado); }
+  #imprimir { background:var(--crema); color:var(--morado); }
+  main { max-width:860px; margin:0 auto; padding:18px 16px 60px; }
+  article { display:none; }
+  article.activo { display:block; }
+  h1 { margin:6px 0 4px; font-size:30px; line-height:1.2; color:var(--morado); }
+  .sub { margin:0 0 18px; color:#6a4c7a; }
+  h2 { margin:28px 0 8px; padding:4px 14px; font-size:21px; color:#fff; background:var(--morado); border-radius:14px; }
+  h3 { margin:16px 0 4px; font-size:18px; color:var(--morado); }
+  p, li { margin:4px 0; }
+  ol, ul { padding-left:24px; }
+  table { width:100%; border-collapse:collapse; margin:8px 0; background:#fff; border-radius:12px; overflow:hidden; }
+  th, td { padding:6px 10px; border-bottom:1px solid #e7dcef; text-align:left; vertical-align:top; }
+  th { background:#efe3f6; color:var(--morado); }
+  .caja { background:#fff; border:3px solid #e3d3ee; border-radius:16px; padding:10px 14px; margin:10px 0; }
+  .nota { background:#fff6cf; border-color:#f1d66b; }
+  b { color:var(--morado); }
+  footer { margin-top:30px; font-size:14px; color:#6a4c7a; text-align:center; }
+  @media print {
+    header { display:none; }
+    body { background:#fff; font-size:12.5pt; }
+    main { padding:0; max-width:none; }
+    h2 { break-after:avoid; -webkit-print-color-adjust:exact; print-color-adjust:exact; }
+    th, .caja { -webkit-print-color-adjust:exact; print-color-adjust:exact; }
+    .caja, table, li { break-inside:avoid; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <a href="index.html" id="volver">◀ Mate Fam</a>
+  <div class="idiomas" role="group" aria-label="Idioma / Language">
+    <button data-l="es">Español</button><button data-l="en">English</button><button data-l="pt">Português</button><button data-l="fr">Français</button>
+  </div>
+  <button id="imprimir">🖨</button>
+</header>
+<main>
+
+<!-- ======================= ESPAÑOL ======================= -->
+<article lang="es" data-l="es">
+<h1>Mate Fam — Instructivo para padres</h1>
+<p class="sub">Juegos de matemáticas con Morita, Leo, Mar, Garín y Loky</p>
+
+<h2>1. ¿Qué es Mate Fam?</h2>
+<p>Mate Fam reúne <b>9 juegos de matemáticas</b> para niños que están aprendiendo a contar, a ordenar números y a sumar y restar. Los personajes dan las instrucciones en voz alta, así que el niño puede jugar aunque todavía no lea con soltura.</p>
+<table>
+<tr><th>Tipo de juego</th><th>Juegos (en orden)</th><th>Qué practica</th></tr>
+<tr><td>Cuenta hasta el…</td><td>1. Cuento hasta el 30<br>2. Cuenta hasta el 100<br>3. Cuenta hasta el 1000</td><td>Contar objetos y reconocer el número correcto.</td></tr>
+<tr><td>Antecesor y sucesor</td><td>1. Hasta el 100<br>2. Hasta el 1000</td><td>Qué número va antes y cuál va después.</td></tr>
+<tr><td>Sumas y restas (horizontal)</td><td>1. Hasta el 100<br>2. Hasta el 10,000</td><td>Sumas y restas escritas en una línea, con ayuda de objetos.</td></tr>
+<tr><td>Sumas y restas (vertical)</td><td>1. Hasta el 100<br>2. Hasta el 10,000</td><td>Sumas y restas en columna: unidades, decenas, centenas y millares.</td></tr>
+</table>
+<p>Está en <b>español, inglés, portugués y francés</b>: textos y voces.</p>
+
+<h2>2. Cómo abrir Mate Fam</h2>
+<ul>
+<li><b>En internet:</b> abre el enlace de Mate Fam en el navegador (Chrome, Safari, Edge…).</li>
+<li><b>Como aplicación en el celular o la tableta:</b> en iPhone o iPad, toca <b>Compartir → Agregar a inicio</b>. En Android, abre el menú ⋮ del navegador y toca <b>Instalar aplicación</b> o <b>Agregar a la pantalla principal</b>.</li>
+<li><b>En una computadora con Windows:</b> abre el archivo <b>Mate Fam.exe</b>. No necesita instalación ni internet.</li>
+<li><b>Sin internet en el celular:</b> en <b>Ajustes → Jugar sin internet</b>, toca <b>Descargar todos los juegos</b> una vez, con wifi.</li>
+</ul>
+<div class="caja nota">📱 Gira el teléfono a lo ancho (horizontal): los juegos se ven y se juegan mejor.</div>
+
+<h2>3. Antes de jugar: ¿quién juega?</h2>
+<p>Toca <b>Mi perfil</b> (la carita de arriba a la izquierda) y elige un personaje: <b>Morita, Leo, Mar, Garín o Loky</b>. Cada personaje guarda su propio avance, así que <b>hermanos o amigos pueden usar el mismo dispositivo</b>, cada uno con su personaje.</p>
+<p>Puedes escribir un <b>apodo</b> (opcional). Usa un apodo, no el nombre completo del niño.</p>
+
+<h2>4. Cómo se juega</h2>
+<ol>
+<li>Toca <b>INICIAR</b> y elige un tipo de juego.</li>
+<li>Elige el juego. Dentro, escoge el personaje que acompañará al niño y el nivel.</li>
+<li>Escucha la indicación. El botón 🔊 la repite.</li>
+<li>Toca o arrastra para responder. Si se equivoca, puede intentarlo otra vez.</li>
+<li>Al terminar una partida aparece <b>¡MUCHAS FELICIDADES!</b> y gana 5 estrellas.</li>
+<li>Con 🏠 vuelve al menú del juego, y desde ahí con <b>◀ Mate Fam</b> regresa al menú principal.</li>
+</ol>
+
+<h2>5. Los niveles se desbloquean poco a poco</h2>
+<p>Para que el niño avance de lo fácil a lo difícil, los niveles se abren en orden. Lo que todavía no está abierto aparece en gris con un candado 🔒.</p>
+<ul>
+<li><b>Menú principal:</b> los cuatro tipos de juego están abiertos desde el principio.</li>
+<li><b>Dentro de cada tipo:</b> solo está abierto el primer juego. El siguiente se abre al terminar <b>todos</b> los niveles del anterior (por ejemplo: Cuento hasta el 30 → Cuenta hasta el 100 → Cuenta hasta el 1000).</li>
+<li><b>Dentro de cada juego:</b> en «¿Hasta cuánto contamos?» solo se puede elegir el primer nivel (del 1 al 5). Al terminarlo se abre el siguiente (del 1 al 10), y así hasta el último.</li>
+<li><b>Sumas y restas:</b> primero se abren las <b>Sumas</b>; al terminar todos sus niveles, las <b>Restas</b>; y después las <b>Mezcladas</b> (en las verticales se llaman <b>Intercalados</b>). Cada operación empieza desde su primer nivel.</li>
+<li><b>Sumas y restas vertical:</b> primero se completa todo con <b>Sencillas</b> (sin convertir) y después todo con <b>Complejas</b>.</li>
+</ul>
+<p>Cuando se abre algo nuevo aparece un aviso como <b>«🔓 ¡Nuevo nivel desbloqueado!»</b>. Si el niño toca algo cerrado, el botón se sacude y el menú le dice qué juego tiene que terminar primero.</p>
+<div class="caja">👪 Si prefieres que el niño elija libremente (por ejemplo, si ya domina un tema), en el <b>Área para padres</b> activa <b>Todos los niveles abiertos</b>. Al desactivarlo se vuelve al orden y el avance guardado no se pierde.</div>
+
+<h2>6. Estrellas, rachas e insignias</h2>
+<ul>
+<li>⭐ <b>Estrellas:</b> 5 por cada partida terminada.</li>
+<li>🔥 <b>Racha:</b> días seguidos jugando.</li>
+<li>🏅 <b>Insignias</b> (en Mi perfil): primera partida, terminar cada tipo de juego, racha de 3 días, 50 estrellas y jugar todos los juegos.</li>
+</ul>
+
+<h2>7. Área para padres</h2>
+<p>Ve a <b>Ajustes ⚙ → Área para padres → Entrar</b> y responde una multiplicación sencilla (está pensada para que un niño pequeño no entre solo). Ahí puedes:</p>
+<ul>
+<li>Ver el <b>avance de cada jugador</b>: partidas, estrellas, días jugados, mejor racha, último día y juegos jugados.</li>
+<li>Activar o desactivar <b>Todos los niveles abiertos</b>.</li>
+<li><b>Borrar el avance</b> de un jugador (no se puede deshacer).</li>
+<li>Leer la <b>privacidad</b> y los <b>créditos</b>.</li>
+</ul>
+
+<h2>8. Ajustes</h2>
+<ul>
+<li><b>Sonido y voces</b>, <b>Música</b> y <b>Vibración</b>: se encienden o apagan con un toque. (iPhone y iPad no permiten vibrar.)</li>
+<li><b>Idioma:</b> cambia el menú y los nueve juegos.</li>
+<li><b>Jugar sin internet:</b> descarga todo para usarlo sin conexión.</li>
+<li>El botón 🎵 dentro de cada juego enciende o apaga la música.</li>
+</ul>
+
+<h2>9. Consejos</h2>
+<ul>
+<li>Ratos cortos (10 a 15 minutos) funcionan mejor que sesiones largas.</li>
+<li>Al principio, acompaña al niño: escuchen juntos la indicación y celebren cada logro.</li>
+<li>Si un nivel le cuesta, que lo repita: con <b>Otra vez</b> se juega el mismo nivel.</li>
+<li>Pregúntale en la vida diaria: «¿cuántas manzanas hay?», «¿qué número va después del 19?».</li>
+</ul>
+
+<h2>10. Si algo no funciona</h2>
+<ul>
+<li><b>No se oye nada:</b> revisa el volumen, que el iPhone no esté en silencio y que <b>Sonido y voces</b> esté en SÍ. Toca la pantalla una vez: los navegadores no dejan sonar antes del primer toque.</li>
+<li><b>Se ve pequeño o cortado:</b> gira el teléfono a lo ancho.</li>
+<li><b>Se perdió el avance:</b> el avance se guarda solo en ese dispositivo y en ese navegador. Si se borran los datos del navegador o se juega en otro aparato, se empieza de nuevo.</li>
+<li><b>No aparece lo más nuevo:</b> cierra Mate Fam y vuelve a abrirlo.</li>
+</ul>
+
+<h2>11. Privacidad</h2>
+<p>Mate Fam no pide nombre, correo ni ningún otro dato personal, y no tiene cuentas. El avance se guarda solo en el dispositivo. No hay anuncios, compras dentro de la aplicación ni herramientas de seguimiento.</p>
+<footer>Mate Fam · Autor del juego: Edgar Vargas</footer>
+</article>
+
+<!-- ======================= ENGLISH ======================= -->
+<article lang="en" data-l="en">
+<h1>Mate Fam — Parents' guide</h1>
+<p class="sub">Math games with Morita, Leo, Mar, Garín and Loky</p>
+
+<h2>1. What is Mate Fam?</h2>
+<p>Mate Fam brings together <b>9 math games</b> for children who are learning to count, to put numbers in order, and to add and subtract. The characters say every instruction out loud, so children can play even before they read well.</p>
+<table>
+<tr><th>Kind of game</th><th>Games (in order)</th><th>What it practices</th></tr>
+<tr><td>Count up to…</td><td>1. Count up to 30<br>2. Count up to 100<br>3. Count up to 1000</td><td>Counting objects and finding the right number.</td></tr>
+<tr><td>Before and after</td><td>1. Up to 100<br>2. Up to 1000</td><td>Which number comes before and which comes after.</td></tr>
+<tr><td>Add &amp; subtract (horizontal)</td><td>1. Up to 100<br>2. Up to 10,000</td><td>Additions and subtractions written on one line, helped by objects.</td></tr>
+<tr><td>Add &amp; subtract (vertical)</td><td>1. Up to 100<br>2. Up to 10,000</td><td>Column additions and subtractions: ones, tens, hundreds and thousands.</td></tr>
+</table>
+<p>It comes in <b>Spanish, English, Portuguese and French</b>: texts and voices.</p>
+
+<h2>2. How to open Mate Fam</h2>
+<ul>
+<li><b>Online:</b> open the Mate Fam link in your browser (Chrome, Safari, Edge…).</li>
+<li><b>As an app on a phone or tablet:</b> on iPhone or iPad, tap <b>Share → Add to Home Screen</b>. On Android, open the browser menu ⋮ and tap <b>Install app</b> or <b>Add to Home screen</b>.</li>
+<li><b>On a Windows computer:</b> open the file <b>Mate Fam.exe</b>. No installation or internet needed.</li>
+<li><b>Offline on a phone:</b> in <b>Settings → Play offline</b>, tap <b>Download all games</b> once, on wifi.</li>
+</ul>
+<div class="caja nota">📱 Turn the phone sideways (landscape): the games look and play better.</div>
+
+<h2>3. Before playing: who is playing?</h2>
+<p>Tap <b>My profile</b> (the little face at the top left) and pick a character: <b>Morita, Leo, Mar, Garín or Loky</b>. Each character keeps its own progress, so <b>siblings or friends can share one device</b>, each with their own character.</p>
+<p>You can add a <b>nickname</b> (optional). Use a nickname, not the child's full name.</p>
+
+<h2>4. How to play</h2>
+<ol>
+<li>Tap <b>START</b> and choose a kind of game.</li>
+<li>Choose the game. Inside it, pick the character who will play along and the level.</li>
+<li>Listen to the instruction. The 🔊 button repeats it.</li>
+<li>Tap or drag to answer. Mistakes are fine: they can try again.</li>
+<li>When a round ends, <b>CONGRATULATIONS!</b> appears and the child wins 5 stars.</li>
+<li>🏠 goes back to the game's menu; from there, <b>◀ Mate Fam</b> returns to the main menu.</li>
+</ol>
+
+<h2>5. Levels unlock step by step</h2>
+<p>So that children move from easy to hard, levels open in order. Anything not open yet is grey with a padlock 🔒.</p>
+<ul>
+<li><b>Main menu:</b> all four kinds of game are open from the start.</li>
+<li><b>Inside each kind:</b> only the first game is open. The next one opens after finishing <b>every</b> level of the previous one (for example: Count up to 30 → Count up to 100 → Count up to 1000).</li>
+<li><b>Inside each game:</b> in “How high do we count?” only the first level (1 to 5) can be chosen. Finishing it opens the next one (1 to 10), and so on up to the last.</li>
+<li><b>Addition and subtraction:</b> <b>Addition</b> opens first; after all its levels, <b>Subtraction</b>; and then <b>Mixed</b>. Each operation starts again from its first level.</li>
+<li><b>Vertical add &amp; subtract:</b> first everything with <b>Simple</b> problems (no regrouping), then everything with <b>Harder</b> ones.</li>
+</ul>
+<p>When something new opens, a message like <b>“🔓 New level unlocked!”</b> appears. If the child taps something locked, the button shakes and the menu says which game to finish first.</p>
+<div class="caja">👪 If you prefer the child to choose freely (for example, if they already master a topic), turn on <b>All levels open</b> in the <b>Parents' area</b>. Turning it off goes back to the order, and saved progress is kept.</div>
+
+<h2>6. Stars, streaks and badges</h2>
+<ul>
+<li>⭐ <b>Stars:</b> 5 for each finished round.</li>
+<li>🔥 <b>Streak:</b> days played in a row.</li>
+<li>🏅 <b>Badges</b> (in My profile): first game, finishing each kind of game, 3-day streak, 50 stars and playing every game.</li>
+</ul>
+
+<h2>7. Parents' area</h2>
+<p>Go to <b>Settings ⚙ → Parents' area → Enter</b> and answer a simple multiplication (so that young children don't get in on their own). There you can:</p>
+<ul>
+<li>See <b>each player's progress</b>: rounds, stars, days played, best streak, last day and games played.</li>
+<li>Turn <b>All levels open</b> on or off.</li>
+<li><b>Delete a player's progress</b> (this can't be undone).</li>
+<li>Read the <b>privacy</b> notice and the <b>credits</b>.</li>
+</ul>
+
+<h2>8. Settings</h2>
+<ul>
+<li><b>Sound and voices</b>, <b>Music</b> and <b>Vibration</b>: tap to turn them on or off. (iPhone and iPad don't allow vibration.)</li>
+<li><b>Language:</b> changes the menu and all nine games.</li>
+<li><b>Play offline:</b> downloads everything to use without a connection.</li>
+<li>The 🎵 button inside each game turns the music on or off.</li>
+</ul>
+
+<h2>9. Tips</h2>
+<ul>
+<li>Short sessions (10 to 15 minutes) work better than long ones.</li>
+<li>At first, sit with your child: listen to the instruction together and celebrate each success.</li>
+<li>If a level is hard, let them repeat it: <b>Play again</b> replays the same level.</li>
+<li>Ask in everyday life: “how many apples are there?”, “what number comes after 19?”.</li>
+</ul>
+
+<h2>10. If something doesn't work</h2>
+<ul>
+<li><b>No sound:</b> check the volume, that the iPhone isn't on silent, and that <b>Sound and voices</b> is ON. Tap the screen once: browsers don't play sound before the first tap.</li>
+<li><b>It looks small or cut off:</b> turn the phone sideways.</li>
+<li><b>Progress is gone:</b> progress is saved only on that device and browser. Clearing the browser's data or playing on another device starts over.</li>
+<li><b>The newest version doesn't show:</b> close Mate Fam and open it again.</li>
+</ul>
+
+<h2>11. Privacy</h2>
+<p>Mate Fam doesn't ask for a name, email or any other personal information, and has no accounts. Progress is saved only on the device. There are no ads, no in-app purchases and no tracking tools.</p>
+<footer>Mate Fam · Game by Edgar Vargas</footer>
+</article>
+
+<!-- ======================= PORTUGUÊS ======================= -->
+<article lang="pt" data-l="pt">
+<h1>Mate Fam — Guia para os pais</h1>
+<p class="sub">Jogos de matemática com Morita, Leo, Mar, Garín e Loky</p>
+
+<h2>1. O que é o Mate Fam?</h2>
+<p>O Mate Fam reúne <b>9 jogos de matemática</b> para crianças que estão aprendendo a contar, a ordenar números e a somar e subtrair. Os personagens falam as instruções em voz alta, então a criança pode jogar mesmo antes de ler com facilidade.</p>
+<table>
+<tr><th>Tipo de jogo</th><th>Jogos (em ordem)</th><th>O que pratica</th></tr>
+<tr><td>Conte até…</td><td>1. Conte até 30<br>2. Conte até 100<br>3. Conte até 1000</td><td>Contar objetos e reconhecer o número certo.</td></tr>
+<tr><td>Antecessor e sucessor</td><td>1. Até 100<br>2. Até 1000</td><td>Qual número vem antes e qual vem depois.</td></tr>
+<tr><td>Somar e subtrair (horizontal)</td><td>1. Até 100<br>2. Até 10.000</td><td>Somas e subtrações escritas em uma linha, com a ajuda de objetos.</td></tr>
+<tr><td>Somar e subtrair (vertical)</td><td>1. Até 100<br>2. Até 10.000</td><td>Somas e subtrações em colunas: unidades, dezenas, centenas e milhares.</td></tr>
+</table>
+<p>Está em <b>espanhol, inglês, português e francês</b>: textos e vozes.</p>
+
+<h2>2. Como abrir o Mate Fam</h2>
+<ul>
+<li><b>Na internet:</b> abra o link do Mate Fam no navegador (Chrome, Safari, Edge…).</li>
+<li><b>Como aplicativo no celular ou tablet:</b> no iPhone ou iPad, toque em <b>Compartilhar → Adicionar à Tela de Início</b>. No Android, abra o menu ⋮ do navegador e toque em <b>Instalar app</b> ou <b>Adicionar à tela inicial</b>.</li>
+<li><b>Em um computador com Windows:</b> abra o arquivo <b>Mate Fam.exe</b>. Não precisa instalar nem de internet.</li>
+<li><b>Sem internet no celular:</b> em <b>Ajustes → Jogar sem internet</b>, toque em <b>Baixar todos os jogos</b> uma vez, com wi-fi.</li>
+</ul>
+<div class="caja nota">📱 Vire o celular de lado (horizontal): os jogos ficam melhores de ver e de jogar.</div>
+
+<h2>3. Antes de jogar: quem está jogando?</h2>
+<p>Toque em <b>Meu perfil</b> (o rostinho no alto, à esquerda) e escolha um personagem: <b>Morita, Leo, Mar, Garín ou Loky</b>. Cada personagem guarda o próprio progresso, então <b>irmãos ou amigos podem usar o mesmo aparelho</b>, cada um com o seu personagem.</p>
+<p>Você pode escrever um <b>apelido</b> (opcional). Use um apelido, não o nome completo da criança.</p>
+
+<h2>4. Como se joga</h2>
+<ol>
+<li>Toque em <b>INICIAR</b> e escolha um tipo de jogo.</li>
+<li>Escolha o jogo. Dentro dele, escolha o personagem que vai acompanhar a criança e o nível.</li>
+<li>Ouça a instrução. O botão 🔊 a repete.</li>
+<li>Toque ou arraste para responder. Se errar, pode tentar de novo.</li>
+<li>Ao terminar uma partida aparece <b>PARABÉNS!</b> e a criança ganha 5 estrelas.</li>
+<li>Com 🏠 volta ao menu do jogo, e de lá, com <b>◀ Mate Fam</b>, volta ao menu principal.</li>
+</ol>
+
+<h2>5. Os níveis são liberados pouco a pouco</h2>
+<p>Para que a criança avance do fácil para o difícil, os níveis abrem em ordem. O que ainda não está aberto aparece em cinza com um cadeado 🔒.</p>
+<ul>
+<li><b>Menu principal:</b> os quatro tipos de jogo ficam abertos desde o início.</li>
+<li><b>Dentro de cada tipo:</b> só o primeiro jogo está aberto. O seguinte abre ao terminar <b>todos</b> os níveis do anterior (por exemplo: Conte até 30 → Conte até 100 → Conte até 1000).</li>
+<li><b>Dentro de cada jogo:</b> em «Até quanto vamos contar?» só dá para escolher o primeiro nível (de 1 a 5). Ao terminá-lo, abre o seguinte (de 1 a 10), e assim até o último.</li>
+<li><b>Somar e subtrair:</b> primeiro abrem as <b>Somas</b>; ao terminar todos os seus níveis, as <b>Subtrações</b>; e depois as <b>Misturadas</b>. Cada operação começa do primeiro nível.</li>
+<li><b>Somar e subtrair na vertical:</b> primeiro tudo com contas <b>Simples</b> e depois tudo com contas <b>Mais difíceis</b>.</li>
+</ul>
+<p>Quando algo novo abre, aparece um aviso como <b>«🔓 Novo nível liberado!»</b>. Se a criança tocar em algo fechado, o botão balança e o menu diz qual jogo ela precisa terminar primeiro.</p>
+<div class="caja">👪 Se preferir que a criança escolha livremente (por exemplo, se já domina um tema), ative <b>Todos os níveis liberados</b> na <b>Área dos pais</b>. Ao desativar, volta a ordem e o progresso salvo não se perde.</div>
+
+<h2>6. Estrelas, sequências e medalhas</h2>
+<ul>
+<li>⭐ <b>Estrelas:</b> 5 por partida terminada.</li>
+<li>🔥 <b>Sequência:</b> dias seguidos jogando.</li>
+<li>🏅 <b>Medalhas</b> (em Meu perfil): primeira partida, terminar cada tipo de jogo, 3 dias seguidos, 50 estrelas e jogar todos os jogos.</li>
+</ul>
+
+<h2>7. Área dos pais</h2>
+<p>Vá em <b>Ajustes ⚙ → Área dos pais → Entrar</b> e responda a uma multiplicação simples (para que uma criança pequena não entre sozinha). Lá você pode:</p>
+<ul>
+<li>Ver o <b>progresso de cada jogador</b>: partidas, estrelas, dias jogados, melhor sequência, último dia e jogos jogados.</li>
+<li>Ativar ou desativar <b>Todos os níveis liberados</b>.</li>
+<li><b>Apagar o progresso</b> de um jogador (não dá para desfazer).</li>
+<li>Ler a <b>privacidade</b> e os <b>créditos</b>.</li>
+</ul>
+
+<h2>8. Ajustes</h2>
+<ul>
+<li><b>Som e vozes</b>, <b>Música</b> e <b>Vibração</b>: ligam ou desligam com um toque. (iPhone e iPad não permitem vibrar.)</li>
+<li><b>Idioma:</b> muda o menu e os nove jogos.</li>
+<li><b>Jogar sem internet:</b> baixa tudo para usar sem conexão.</li>
+<li>O botão 🎵 dentro de cada jogo liga ou desliga a música.</li>
+</ul>
+
+<h2>9. Dicas</h2>
+<ul>
+<li>Momentos curtos (10 a 15 minutos) funcionam melhor que sessões longas.</li>
+<li>No começo, acompanhe a criança: ouçam juntos a instrução e comemorem cada conquista.</li>
+<li>Se um nível for difícil, deixe-a repetir: com <b>Jogar de novo</b> joga-se o mesmo nível.</li>
+<li>Pergunte no dia a dia: «quantas maçãs tem aqui?», «que número vem depois do 19?».</li>
+</ul>
+
+<h2>10. Se algo não funcionar</h2>
+<ul>
+<li><b>Não sai som:</b> confira o volume, se o iPhone não está no silencioso e se <b>Som e vozes</b> está em SIM. Toque na tela uma vez: os navegadores não tocam som antes do primeiro toque.</li>
+<li><b>Aparece pequeno ou cortado:</b> vire o celular de lado.</li>
+<li><b>O progresso sumiu:</b> o progresso fica salvo só naquele aparelho e navegador. Se os dados do navegador forem apagados ou se jogar em outro aparelho, começa do zero.</li>
+<li><b>A versão mais nova não aparece:</b> feche o Mate Fam e abra de novo.</li>
+</ul>
+
+<h2>11. Privacidade</h2>
+<p>O Mate Fam não pede nome, e-mail nem nenhum outro dado pessoal, e não tem contas. O progresso fica salvo só no aparelho. Não há anúncios, compras no aplicativo nem ferramentas de rastreamento.</p>
+<footer>Mate Fam · Autor do jogo: Edgar Vargas</footer>
+</article>
+
+<!-- ======================= FRANÇAIS ======================= -->
+<article lang="fr" data-l="fr">
+<h1>Mate Fam — Guide pour les parents</h1>
+<p class="sub">Jeux de maths avec Morita, Leo, Mar, Garín et Loky</p>
+
+<h2>1. Qu'est-ce que Mate Fam ?</h2>
+<p>Mate Fam réunit <b>9 jeux de maths</b> pour les enfants qui apprennent à compter, à ranger les nombres dans l'ordre, à additionner et à soustraire. Les personnages disent chaque consigne à voix haute : l'enfant peut jouer même s'il ne lit pas encore bien.</p>
+<table>
+<tr><th>Type de jeu</th><th>Jeux (dans l'ordre)</th><th>Ce qu'il fait travailler</th></tr>
+<tr><td>Compte jusqu'à…</td><td>1. Compte jusqu'à 30<br>2. Compte jusqu'à 100<br>3. Compte jusqu'à 1000</td><td>Compter des objets et trouver le bon nombre.</td></tr>
+<tr><td>Avant et après</td><td>1. Jusqu'à 100<br>2. Jusqu'à 1000</td><td>Quel nombre vient avant et lequel vient après.</td></tr>
+<tr><td>Additionner et soustraire (en ligne)</td><td>1. Jusqu'à 100<br>2. Jusqu'à 10 000</td><td>Additions et soustractions écrites sur une ligne, avec l'aide d'objets.</td></tr>
+<tr><td>Additionner et soustraire (en colonnes)</td><td>1. Jusqu'à 100<br>2. Jusqu'à 10 000</td><td>Additions et soustractions posées : unités, dizaines, centaines et milliers.</td></tr>
+</table>
+<p>Il existe en <b>espagnol, anglais, portugais et français</b> : textes et voix.</p>
+
+<h2>2. Comment ouvrir Mate Fam</h2>
+<ul>
+<li><b>Sur internet :</b> ouvre le lien de Mate Fam dans le navigateur (Chrome, Safari, Edge…).</li>
+<li><b>Comme une application sur téléphone ou tablette :</b> sur iPhone ou iPad, touche <b>Partager → Sur l'écran d'accueil</b>. Sur Android, ouvre le menu ⋮ du navigateur et touche <b>Installer l'application</b> ou <b>Ajouter à l'écran d'accueil</b>.</li>
+<li><b>Sur un ordinateur Windows :</b> ouvre le fichier <b>Mate Fam.exe</b>. Ni installation ni internet nécessaires.</li>
+<li><b>Sans internet sur le téléphone :</b> dans <b>Réglages → Jouer sans internet</b>, touche <b>Télécharger tous les jeux</b> une fois, en wifi.</li>
+</ul>
+<div class="caja nota">📱 Tourne le téléphone en largeur (paysage) : les jeux sont plus agréables à voir et à jouer.</div>
+
+<h2>3. Avant de jouer : qui joue ?</h2>
+<p>Touche <b>Mon profil</b> (le petit visage en haut à gauche) et choisis un personnage : <b>Morita, Leo, Mar, Garín ou Loky</b>. Chaque personnage garde ses propres progrès : <b>frères, sœurs ou amis peuvent partager le même appareil</b>, chacun avec son personnage.</p>
+<p>Tu peux écrire un <b>surnom</b> (facultatif). Utilise un surnom, pas le nom complet de l'enfant.</p>
+
+<h2>4. Comment jouer</h2>
+<ol>
+<li>Touche <b>COMMENCER</b> et choisis un type de jeu.</li>
+<li>Choisis le jeu. Dedans, choisis le personnage qui accompagnera l'enfant et le niveau.</li>
+<li>Écoute la consigne. Le bouton 🔊 la répète.</li>
+<li>Touche ou fais glisser pour répondre. En cas d'erreur, on peut réessayer.</li>
+<li>À la fin d'une partie, <b>BRAVO !</b> s'affiche et l'enfant gagne 5 étoiles.</li>
+<li>🏠 ramène au menu du jeu ; de là, <b>◀ Mate Fam</b> ramène au menu principal.</li>
+</ol>
+
+<h2>5. Les niveaux se débloquent petit à petit</h2>
+<p>Pour que l'enfant progresse du plus facile au plus difficile, les niveaux s'ouvrent dans l'ordre. Ce qui n'est pas encore ouvert apparaît en gris avec un cadenas 🔒.</p>
+<ul>
+<li><b>Menu principal :</b> les quatre types de jeu sont ouverts dès le début.</li>
+<li><b>Dans chaque type :</b> seul le premier jeu est ouvert. Le suivant s'ouvre quand on a fini <b>tous</b> les niveaux du précédent (par exemple : Compte jusqu'à 30 → Compte jusqu'à 100 → Compte jusqu'à 1000).</li>
+<li><b>Dans chaque jeu :</b> dans « Jusqu'à combien on compte ? », on ne peut choisir que le premier niveau (de 1 à 5). Une fois fini, le suivant s'ouvre (de 1 à 10), et ainsi de suite jusqu'au dernier.</li>
+<li><b>Additions et soustractions :</b> d'abord les <b>Additions</b> ; après tous leurs niveaux, les <b>Soustractions</b> ; puis les <b>Mélangées</b>. Chaque opération recommence à son premier niveau.</li>
+<li><b>En colonnes :</b> d'abord tout avec les calculs <b>Simples</b>, puis tout avec les calculs <b>Plus difficiles</b>.</li>
+</ul>
+<p>Quand quelque chose de nouveau s'ouvre, un message comme <b>« 🔓 Nouveau niveau débloqué ! »</b> apparaît. Si l'enfant touche quelque chose de fermé, le bouton tremble et le menu indique quel jeu terminer d'abord.</p>
+<div class="caja">👪 Si tu préfères que l'enfant choisisse librement (par exemple s'il maîtrise déjà un sujet), active <b>Tous les niveaux ouverts</b> dans l'<b>Espace parents</b>. En le désactivant, l'ordre revient et les progrès enregistrés sont conservés.</div>
+
+<h2>6. Étoiles, séries et badges</h2>
+<ul>
+<li>⭐ <b>Étoiles :</b> 5 par partie terminée.</li>
+<li>🔥 <b>Série :</b> jours d'affilée où l'enfant a joué.</li>
+<li>🏅 <b>Badges</b> (dans Mon profil) : première partie, finir chaque type de jeu, 3 jours d'affilée, 50 étoiles et jouer à tous les jeux.</li>
+</ul>
+
+<h2>7. Espace parents</h2>
+<p>Va dans <b>Réglages ⚙ → Espace parents → Entrer</b> et réponds à une multiplication simple (pour qu'un jeune enfant n'y entre pas seul). Tu peux y :</p>
+<ul>
+<li>Voir les <b>progrès de chaque joueur</b> : parties, étoiles, jours joués, meilleure série, dernier jour et jeux joués.</li>
+<li>Activer ou désactiver <b>Tous les niveaux ouverts</b>.</li>
+<li><b>Effacer les progrès</b> d'un joueur (c'est définitif).</li>
+<li>Lire la <b>confidentialité</b> et les <b>crédits</b>.</li>
+</ul>
+
+<h2>8. Réglages</h2>
+<ul>
+<li><b>Son et voix</b>, <b>Musique</b> et <b>Vibration</b> : on les active ou désactive d'un toucher. (L'iPhone et l'iPad ne permettent pas de vibrer.)</li>
+<li><b>Langue :</b> change le menu et les neuf jeux.</li>
+<li><b>Jouer sans internet :</b> télécharge tout pour jouer sans connexion.</li>
+<li>Le bouton 🎵 dans chaque jeu active ou coupe la musique.</li>
+</ul>
+
+<h2>9. Conseils</h2>
+<ul>
+<li>De courts moments (10 à 15 minutes) marchent mieux que de longues séances.</li>
+<li>Au début, accompagne l'enfant : écoutez la consigne ensemble et fêtez chaque réussite.</li>
+<li>Si un niveau est difficile, laisse-le recommencer : <b>Rejouer</b> rejoue le même niveau.</li>
+<li>Pose des questions au quotidien : « combien y a-t-il de pommes ? », « quel nombre vient après 19 ? ».</li>
+</ul>
+
+<h2>10. Si quelque chose ne marche pas</h2>
+<ul>
+<li><b>Pas de son :</b> vérifie le volume, que l'iPhone n'est pas en mode silencieux et que <b>Son et voix</b> est sur OUI. Touche l'écran une fois : les navigateurs ne jouent pas de son avant le premier toucher.</li>
+<li><b>L'image est petite ou coupée :</b> tourne le téléphone en largeur.</li>
+<li><b>Les progrès ont disparu :</b> ils sont enregistrés seulement sur cet appareil et ce navigateur. Si on efface les données du navigateur ou qu'on joue sur un autre appareil, on recommence à zéro.</li>
+<li><b>La dernière version n'apparaît pas :</b> ferme Mate Fam et rouvre-le.</li>
+</ul>
+
+<h2>11. Confidentialité</h2>
+<p>Mate Fam ne demande ni nom, ni e-mail, ni aucune autre donnée personnelle, et n'a pas de comptes. Les progrès sont enregistrés seulement sur l'appareil. Il n'y a ni publicité, ni achats intégrés, ni outils de suivi.</p>
+<footer>Mate Fam · Auteur du jeu : Edgar Vargas</footer>
+</article>
+</main>
+<script>
+  const IDIOMAS = ["es", "en", "pt", "fr"];
+  const IMPRIMIR = { es: "🖨 Imprimir o guardar PDF", en: "🖨 Print or save PDF", pt: "🖨 Imprimir ou salvar PDF", fr: "🖨 Imprimer ou PDF" };
+  let L = new URLSearchParams(location.search).get("l");
+  if (!IDIOMAS.includes(L)) { try { L = JSON.parse(localStorage.getItem("mf.ajustes")).idioma; } catch (_) {} }
+  if (!IDIOMAS.includes(L)) L = "es";
+  function mostrar(l) {
+    L = l;
+    document.documentElement.lang = l;
+    for (const a of document.querySelectorAll("article")) a.classList.toggle("activo", a.dataset.l === l);
+    for (const b of document.querySelectorAll(".idiomas button")) b.setAttribute("aria-pressed", String(b.dataset.l === l));
+    document.title = document.querySelector("article.activo h1").textContent;
+    document.getElementById("imprimir").textContent = IMPRIMIR[l];
+  }
+  for (const b of document.querySelectorAll(".idiomas button")) b.onclick = () => mostrar(b.dataset.l);
+  document.getElementById("imprimir").onclick = () => print();
+  mostrar(L);
+</script>
+</body>
+</html>

@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Mate Fam</title>
+<meta name="theme-color" content="#4a2160">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Mate Fam">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="img/icono-192.png">
+<link rel="apple-touch-icon" href="img/icono-192.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&display=swap">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<img id="fondo" src="img/grupo.webp" alt="">
+<header>
+  <div class="izq">
+    <button id="b-atras" class="redondo" hidden>◀</button>
+    <button id="b-perfil" class="ficha"><img id="avatar" alt=""><span id="resumen"></span></button>
+  </div>
+  <div class="der">
+    <button id="b-oir" class="redondo">🔊</button>
+    <button id="b-ayuda" class="redondo">?</button>
+    <button id="b-ajustes" class="redondo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.4 13a7.6 7.6 0 0 0 0-2l2.1-1.6-2-3.5-2.5 1a7.6 7.6 0 0 0-1.7-1L15 3.2h-4l-.4 2.7a7.6 7.6 0 0 0-1.7 1l-2.5-1-2 3.5L6.5 11a7.6 7.6 0 0 0 0 2l-2.1 1.6 2 3.5 2.5-1a7.6 7.6 0 0 0 1.7 1l.4 2.7h4l.4-2.7a7.6 7.6 0 0 0 1.7-1l2.5 1 2-3.5zM13 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7z"/></svg></button>
+  </div>
+</header>
+<main id="vista"></main>
+<dialog id="dialogo">
+  <button id="b-cerrar" class="redondo">✕</button>
+  <div id="contenido"></div>
+</dialog>
+<script src="datos.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
