@@ -305,7 +305,7 @@ function vPrivacidad() {
     [["Facebook", "https://www.facebook.com/profile.php?id=61597616122651"],
      ["YouTube", "https://www.youtube.com/@VARVARFAM"],
      ["TikTok", "https://www.tiktok.com/@varvarfam"]]
-      .map(([n, u]) => `<p><a href="${u}" target="_blank" rel="noopener">${n}</a></p>`).join("") +
+      .map(([n, u]) => `<a href="${u}" target="_blank" rel="noopener" aria-label="${n}" style="display:inline-block;margin:0 14px 10px 0;font-weight:800;vertical-align:middle"><img src="img/redes/${n.toLowerCase()}.png" alt="${n}" style="display:block;height:48px;width:auto"></a>`).join("") +
     `<p class="nota"><a href="privacidad.html" target="_blank" rel="noopener">privacidad.html</a></p>` +
     `<div class="opcion"><button class="accion" id="b-volver-padres">◀ ${t().padres}</button></div>`;
   $("#b-volver-padres").onclick = () => abrir("padres");
