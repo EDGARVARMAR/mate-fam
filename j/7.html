@@ -1951,9 +1951,9 @@ function mount(el, key) {
   const has3d = typeof Rig3D !== "undefined" && Rig3D && typeof CHARACTER_3D !== "undefined" && CHARACTER_3D[key];
   const flat = () => new Puppet.Rig(el, CHARACTER_DEFS[key]);
   // El dibujo 2D de Leo tiene la mano levantada: solo se usa si no se puede mostrar su modelo 3D
-  if (key !== "LEO" || !has3d) flat();
+  if (!has3d) flat();
   if (has3d) {
-    const failed = err => { console.warn("Modelo 3D no disponible:", key, err); if (key === "LEO") flat(); };
+    const failed = err => { console.warn("Modelo 3D no disponible:", key, err); flat(); };
     try { new Rig3D.Rig(el, CHARACTER_3D[key]).promise.catch(failed); }
     catch (err) { failed(err); }
   }
@@ -2306,7 +2306,7 @@ async function choose(b) {
     els.banner.textContent = step.text;
     await speak(clipsOf(step.say)); if (my !== runId) return;
     game.tally[step.place].textContent = String(step.digit);
-    game.tally[step.place].classList.add("solved"); Sound.pick();
+    game.tally[step.place].classList.add("solved"); Sound.pick(); window.mfColumnaResuelta?.(step.place);
     await wait(900); if (my !== runId) return;
   }
   els.banner.textContent = (MF_FR ? "Maintenant, entoure la réponse." : (MF_PT ? "Agora circule a resposta." : MF_EN ? "Now circle the answer." : "Ahora encierra el resultado."));
@@ -2477,3 +2477,7 @@ if (window.MF_FR) for (const [sel, que, txt] of [["title", "text", "Additionner 
   else el.setAttribute(que, txt);
 }
 </script>
+
+<script src="canje.js"></script>
+
+<script src="loky.js"></script>

@@ -1541,9 +1541,9 @@ addEventListener("resize", fit); fit();
 function mount(el, def) {
   const has3d = typeof Rig3D !== "undefined" && Rig3D && CHARACTER_3D[def];
   const flat = () => new Puppet.Rig(el, CHARACTER_DEFS[def]);
-  if (def !== "LEO" || !has3d) flat();
+  if (!has3d) flat();
   if (has3d) {
-    const failed = e => { console.warn("Modelo 3D no disponible:", def, e); if (def === "LEO") flat(); };
+    const failed = e => { console.warn("Modelo 3D no disponible:", def, e); flat(); };
     try { new Rig3D.Rig(el, CHARACTER_3D[def]).promise.catch(failed); } catch (e) { failed(e); }
   }
 }

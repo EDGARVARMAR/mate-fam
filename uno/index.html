@@ -1682,11 +1682,12 @@ for (const [key, cfg] of Object.entries(CHARACTERS)) {
 function staticChar(el, src) { el.innerHTML = '<div class="shadow"></div><img src="' + src + '" alt="" style="position:absolute;inset:0;width:100%;height:100%">'; }
 /** Monta un personaje: primero la versión 2D (inmediata) y, si el dispositivo puede, la 3D cuando cargue su modelo. */
 function mount(el, key) {
-  new Puppet.Rig(el, CHARACTER_DEFS[key]);
+  const flat = () => new Puppet.Rig(el, CHARACTER_DEFS[key]);
   if (typeof Rig3D !== "undefined" && Rig3D && typeof CHARACTER_3D !== "undefined" && CHARACTER_3D[key]) {
-    try { new Rig3D.Rig(el, CHARACTER_3D[key]).promise.catch(err => console.warn("Modelo 3D no disponible:", key, err)); }
+    try { new Rig3D.Rig(el, CHARACTER_3D[key]).promise.catch(err => { console.warn("Modelo 3D no disponible:", key, err); flat(); }); return; }
     catch (err) { console.warn("3D no disponible:", err); }
   }
+  flat();
 }
 try {
   for (const [key, cfg] of Object.entries(CHARACTERS)) mount(charEls[key], cfg.def);
@@ -1980,3 +1981,5 @@ document.addEventListener("visibilitychange", () => { if (document.hidden) Sound
 })();
 
 </script>
+
+<script src="loky.js"></script>
