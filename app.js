@@ -53,7 +53,7 @@ Object.assign(T.es, {
     "El avance (estrellas, partidas y apodos) se guarda solo en este dispositivo. No se envía a ningún servidor ni se comparte con nadie.",
     "No hay anuncios, compras dentro de la aplicación ni herramientas de seguimiento o análisis.",
     "La aplicación usa internet solo para descargar los juegos, las voces y la música. " + FUENTES + ", que puede recibir la dirección IP del dispositivo, como cualquier página web.",
-    "Para borrar todo, usa «Borrar el avance» en esta área o borra los datos de la aplicación o del navegador."],
+    "Para borrar todo, usa «Borrar el avance» en esta área o borra los datos de la aplicación o del navegador.", "Contacto: soporte@varvarfam.com"],
   textoCreditos: ["Juegos de matemáticas con Morita, Leo, Mar, Garín y Loky.", "Autor del juego: Edgar Vargas.", "Diseño de personajes: Edgar Vargas.", "Voces de los personajes creadas con ElevenLabs.", "Idiomas: español, inglés, portugués de Brasil y francés de Francia.",
     "Este proyecto contó con apoyo de herramientas de inteligencia artificial para el diseño y desarrollo (Claude), la generación de bases visuales de personajes (Meta AI) y la síntesis de voces (ElevenLabs), junto con dirección creativa, revisión y adaptación del proyecto."] });
 Object.assign(T.en, {
@@ -66,7 +66,7 @@ Object.assign(T.en, {
     "Progress (stars, games and nicknames) is saved only on this device. It is not sent to any server or shared with anyone.",
     "There are no ads, no in-app purchases and no tracking or analytics tools.",
     "The app uses the internet only to download the games, voices and music. The font (Baloo 2) is downloaded from Google Fonts, which may receive the device's IP address, like any web page.",
-    "To delete everything, use “Delete this player's progress” in this area, or clear the app's or browser's data."],
+    "To delete everything, use “Delete this player's progress” in this area, or clear the app's or browser's data.", "Contact: soporte@varvarfam.com"],
   textoCreditos: ["Math games with Morita, Leo, Mar, Garín and Loky.", "Game by Edgar Vargas.", "Character design: Edgar Vargas.","Character voices made with ElevenLabs.", "Languages: Spanish, English, Brazilian Portuguese and French.",
     "This project was supported by artificial intelligence tools for design and development (Claude), the generation of visual bases for the characters (Meta AI) and voice synthesis (ElevenLabs), together with creative direction, review and adaptation of the project."] });
 Object.assign(T.pt, {
@@ -79,7 +79,7 @@ Object.assign(T.pt, {
     "O progresso (estrelas, partidas e apelidos) fica salvo só neste aparelho. Não é enviado a nenhum servidor nem compartilhado com ninguém.",
     "Não há anúncios, compras no aplicativo nem ferramentas de rastreamento ou análise.",
     "O aplicativo usa a internet só para baixar os jogos, as vozes e a música. A fonte (Baloo 2) é baixada do Google Fonts, que pode receber o endereço IP do aparelho, como qualquer página da web.",
-    "Para apagar tudo, use «Apagar o progresso» nesta área ou apague os dados do aplicativo ou do navegador."],
+    "Para apagar tudo, use «Apagar o progresso» nesta área ou apague os dados do aplicativo ou do navegador.", "Contato: soporte@varvarfam.com"],
   textoCreditos: ["Jogos de matemática com Morita, Leo, Mar, Garín e Loky.", "Autor do jogo: Edgar Vargas.", "Design dos personagens: Edgar Vargas.","Vozes dos personagens criadas com ElevenLabs.", "Idiomas: espanhol, inglês, português do Brasil e francês.",
     "Este projeto contou com o apoio de ferramentas de inteligência artificial para o design e o desenvolvimento (Claude), a geração de bases visuais dos personagens (Meta AI) e a síntese de vozes (ElevenLabs), junto com direção criativa, revisão e adaptação do projeto."] });
 Object.assign(T.fr, {
@@ -92,7 +92,7 @@ Object.assign(T.fr, {
     "Les progrès (étoiles, parties et surnoms) sont enregistrés seulement sur cet appareil. Ils ne sont envoyés à aucun serveur ni partagés avec personne.",
     "Il n'y a ni publicité, ni achats intégrés, ni outils de suivi ou de statistiques.",
     "L'application utilise internet seulement pour télécharger les jeux, les voix et la musique. La police (Baloo 2) est téléchargée depuis Google Fonts, qui peut recevoir l'adresse IP de l'appareil, comme n'importe quelle page web.",
-    "Pour tout effacer, utilise « Effacer les progrès » dans cet espace, ou efface les données de l'application ou du navigateur."],
+    "Pour tout effacer, utilise « Effacer les progrès » dans cet espace, ou efface les données de l'application ou du navigateur.", "Contact : soporte@varvarfam.com"],
   textoCreditos: ["Jeux de maths avec Morita, Leo, Mar, Garín et Loky.", "Auteur du jeu : Edgar Vargas.", "Création des personnages : Edgar Vargas.","Voix des personnages créées avec ElevenLabs.", "Langues : espagnol, anglais, portugais du Brésil et français de France.",
     "Ce projet a bénéficié de l'aide d'outils d'intelligence artificielle pour la conception et le développement (Claude), la création de bases visuelles des personnages (Meta AI) et la synthèse vocale (ElevenLabs), avec une direction créative, une révision et une adaptation du projet."] });
 /* Niveles que se desbloquean (puente.js guarda el avance): textos del menú y del área para padres */
@@ -306,7 +306,7 @@ function vPrivacidad() {
      ["YouTube", "https://www.youtube.com/@VARVARFAM"],
      ["TikTok", "https://www.tiktok.com/@varvarfam"]]
       .map(([n, u]) => `<a href="${u}" target="_blank" rel="noopener" aria-label="${n}" style="display:inline-block;margin:0 14px 10px 0;font-weight:800;vertical-align:middle"><img src="img/redes/${n.toLowerCase()}.png" alt="${n}" style="display:block;height:48px;width:auto"></a>`).join("") +
-    `<p class="nota"><a href="privacidad.html" target="_blank" rel="noopener">privacidad.html</a></p>` +
+    `<p class="nota"><a href="${enApp ? "https://juego.varvarfam.com/" : ""}privacidad.html" target="_blank" rel="noopener">privacidad.html</a></p>` +
     `<div class="opcion"><button class="accion" id="b-volver-padres">◀ ${t().padres}</button></div>`;
   $("#b-volver-padres").onclick = () => abrir("padres");
 }
@@ -317,12 +317,15 @@ function vAyuda() {
     CATALOGO.categorias.map(c => `<p><b>${c[L]}</b><br>${t().desc[c.id]}</p>`).join("") + botonGuia();
 }
 
+// dentro de la aplicación de Android los juegos ya vienen instalados: no hace falta descargarlos
+const enApp = window.Capacitor?.isNativePlatform?.() === true;
+
 function vAjustes() {
   const sw = (id, on, txt) => `<div class="opcion"><span>${txt}</span><button class="interruptor" role="switch" aria-checked="${on}" aria-label="${txt}" id="${id}">${on ? t().si : t().no}</button></div>`;
   $("#contenido").innerHTML = `<h2>${t().ajustes}</h2>` + sw("s-sonido", ajustes.sonido, t().sonido) + sw("s-musica", musicaOn(), t().musica) + sw("s-vibra", ajustes.vibracion, t().vibracion) +
     (navigator.vibrate ? "" : `<p class="nota">${t().notaVibra}</p>`) +
     `<div class="opcion"><label for="s-idioma">${t().idioma}</label><select id="s-idioma"><option value="es">Español</option><option value="en">English</option><option value="pt">Português</option><option value="fr">Français</option></select></div><p class="nota">${t().notaIdioma}</p>` +
-    ("serviceWorker" in navigator && window.caches ? `<div class="opcion"><span>${t().sinInternet}</span><button class="accion" id="s-bajar">${t().descargar}</button></div>` : "") +
+    (!enApp && "serviceWorker" in navigator && window.caches ? `<div class="opcion"><span>${t().sinInternet}</span><button class="accion" id="s-bajar">${t().descargar}</button></div>` : "") +
     `<div class="opcion"><span>👪 ${t().padres}</span><button class="accion" id="s-padres">🔒 ${t().entrar}</button></div>`;
   $("#s-padres").onclick = () => abrir("candado");
   $("#s-sonido").onclick = () => cambiar("sonido", !ajustes.sonido);
@@ -364,6 +367,6 @@ $("#b-oir").onclick = () => { $("#b-oir").getAttribute("aria-pressed") === "true
 addEventListener("hashchange", () => { pintar(); narrar(); });
 addEventListener("pageshow", e => { if (e.persisted) { pintar(); narrar(); } });   // al volver de un juego, se actualizan las estrellas
 addEventListener("pagehide", callar);
-if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
+if (!enApp && "serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
 pintar();
 narrar();
