@@ -1,6 +1,20 @@
 /* Antecesor y Sucesor: después de colocar un número se cuenta solo mientras la serie va seguida (hasta el primer hueco),
    sin saltarse números, y se pregunta por el que falta. La serie completa se cuenta al final, como antes.
    construir.py llama a mfPreguntar desde los juegos 4 y 5. */
+
+/* El recordatorio "Arrastra cada número a su lugar" (10 s) cortaba al personaje a media frase:
+   ahora el reloj se detiene mientras alguien habla y los 10 s cuentan desde que termina. */
+(() => {
+  const hablar = Sound.speak, armar = armIdle;
+  let hablando = 0;
+  // el juego también llama a armIdle cuando el niño toca algo: mientras alguien habla, el reloj no corre
+  window.armIdle = () => { armar(); if (hablando) clearTimeout(idleTimer); };
+  Sound.speak = async (...args) => {
+    hablando++; clearTimeout(idleTimer);
+    try { return await hablar(...args); }
+    finally { if (!--hablando && playing()) armIdle(); }
+  };
+})();
 window.mfPreguntar = async () => {
   const s = state.s, todas = cells(), k = todas.findIndex(c => c.classList.contains("blank")), quien = first();
   if (k < 0) return;
