@@ -58,7 +58,8 @@ window.mfSuavizarPesos = (() => {
 window.mfSuavizar = (P, modelo) => {
   const F = {
     garin:  { brazoI: 0.12, anteI: 0.35, brazoD: 0, anteD: 0, torso: 0.25, pierna: 0.65 },   // abrigo largo y libreta pegada
-    morita: { brazoI: 0.25, anteI: 0.25, brazoD: 0.25, anteD: 0.25, torso: 0.35, pierna: 0.9 },
+    // Morita: brazos y torso fijos. Aun con giros pequeños, de perfil el brazo pegado al overol cambiaba de forma.
+    morita: { brazoI: 0, anteI: 0, brazoD: 0, anteD: 0, torso: 0, pierna: 0.9 },
     leo:    { brazoI: 0.6, anteI: 0.6, brazoD: 0.6, anteD: 0.6, torso: 0.5, pierna: 1 },
     mar:    { brazoI: 0.6, anteI: 0.6, brazoD: 0.6, anteD: 0.6, torso: 0.6, pierna: 1 },
   }[modelo.replace(/^.*\/|\.glb$/g, "")];
