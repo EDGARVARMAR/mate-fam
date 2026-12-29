@@ -1824,10 +1824,7 @@ async function placed(cell) {
   other.classList.remove("hint"); arrow.hidden = true;
   if (done) return complete(run);
   if (!ok) return;
-  const upTo = all.findIndex(c => c.classList.contains("blank"));
-  const list = all.slice(0, upTo);
-  if (i > upTo) list.push(cell);
-  await read(list);
+  await window.mfPreguntar();
 }
 async function complete(run) {
   const who = first(), friend = helper();
@@ -1847,9 +1844,11 @@ async function miss(cell) {
   cell.classList.add("wrong"); setTimeout(() => cell.classList.remove("wrong"), 600);
   const n = state.errors[i] = (state.errors[i] || 0) + 1;
   if (n === 1) return say(friend, [P(friend, "casi")]);
-  if (!await say(friend, [R(friend, "juntos", (MF_FR ? "On compte ensemble." : (MF_PT ? "Vamos contar juntos." : MF_EN ? "Let's count together." : "Vamos a contar juntos.")))]) || !alive(run) || state.s !== s) return;
   const all = cells();
-  if (i > 0 && !await read(all.slice(0, i).filter(c => !c.classList.contains("blank")))) return;
+  if (i > 0 && !all.slice(0, i).some(c => c.classList.contains("blank"))) {
+    if (!await say(friend, [R(friend, "juntos", (MF_FR ? "On compte ensemble." : (MF_PT ? "Vamos contar juntos." : MF_EN ? "Let's count together." : "Vamos a contar juntos.")))]) || !alive(run) || state.s !== s) return;
+    if (!await read(all.slice(0, i))) return;
+  }
   if (!alive(run) || state.s !== s || !cell.classList.contains("blank")) return;
   cell.classList.add("hint");
   tiles().find(t => t.dataset.v === cell.dataset.v)?.classList.add("hint");
@@ -1972,3 +1971,5 @@ if (window.MF_FR) for (const [sel, que, txt] of [["title", "text", "Avant et apr
   else el.setAttribute(que, txt);
 }
 </script>
+
+<script src="serie.js"></script>
