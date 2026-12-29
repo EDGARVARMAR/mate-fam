@@ -367,6 +367,7 @@ $("#b-oir").onclick = () => { $("#b-oir").getAttribute("aria-pressed") === "true
 addEventListener("hashchange", () => { pintar(); narrar(); });
 addEventListener("pageshow", e => { if (e.persisted) { pintar(); narrar(); } });   // al volver de un juego, se actualizan las estrellas
 addEventListener("pagehide", callar);
+document.addEventListener("visibilitychange", () => { if (document.hidden) callar(); });   // al minimizar, la narración se detiene
 if (!enApp && "serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
 pintar();
 narrar();
