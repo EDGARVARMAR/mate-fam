@@ -1,4 +1,5 @@
 <meta charset="utf-8">
+<script src="brazos.js"></script>
 <script src="../puente.js" data-juego="2" data-cat="cuenta"></script>
 <title>CUENTA HASTA EL 100</title>
 <meta name="claude:viewport-fit-sides" content="cover">
@@ -1076,6 +1077,7 @@ const Rig3D = (() => {
       }
       geo.setAttribute("skinIndex", new THREE.Uint16BufferAttribute(skinIndex, 4));
       geo.setAttribute("skinWeight", new THREE.Float32BufferAttribute(skinWeight, 4));
+      window.mfSuavizarPesos?.(geo, def.model, list.length);
       // ---------- morphs: parpadeo y boca ----------
       const nrm = geo.attributes.normal, morphs = [], names = [];
       const front = (cx, cy, rx, ry) => { // z máxima de la superficie frontal alrededor de un punto
@@ -2366,5 +2368,3 @@ if (window.MF_FR) for (const [sel, que, txt] of [["title", "text", "Compte jusqu
 <script src="loky.js"></script>
 
 <script src="muybien.js"></script>
-
-<script src="brazos.js"></script>

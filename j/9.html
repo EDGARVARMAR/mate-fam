@@ -1,5 +1,6 @@
 <!doctype html>
 <meta charset="utf-8">
+<script src="brazos.js"></script>
 <script src="../puente.js" data-juego="9" data-cat="vertical"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Sumas y restas hasta el 10,000 (vertical - forma convencional)</title>
@@ -910,6 +911,7 @@ const Rig3D = (() => {
       }
       geo.setAttribute("skinIndex", new THREE.Uint16BufferAttribute(skinIndex, 4));
       geo.setAttribute("skinWeight", new THREE.Float32BufferAttribute(skinWeight, 4));
+      window.mfSuavizarPesos?.(geo, def.model, list.length);
       // ---------- morphs: parpadeo y boca ----------
       const nrm = geo.attributes.normal, morphs = [], names = [];
       const front = (cx, cy, rx, ry) => { // z máxima de la superficie frontal alrededor de un punto
@@ -2527,5 +2529,3 @@ if (window.MF_FR) for (const [sel, que, txt] of [["title", "text", "Additionner 
   else el.setAttribute(que, txt);
 }
 </script>
-
-<script src="brazos.js"></script>
