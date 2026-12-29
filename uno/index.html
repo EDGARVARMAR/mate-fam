@@ -1624,7 +1624,7 @@ const Sound = (() => {
    * @param who personaje ("morita"); @param id grabación ("instr_moras", "num_07", "felicidades", "nombre")
    */
   function speak(who, id, text, opts = {}) {
-    const url = clipUrl(who, id);
+    const url = opts.url || clipUrl(who, id);
     if (!url || !ctx) return say(text, opts);
     stopClip(); try { synth?.cancel(); } catch (_) {}
     return load(url).then(buf => new Promise(resolve => {
@@ -1916,7 +1916,7 @@ async function finishRound(my) {
   $("#halo").classList.add("on"); $("#congrats").classList.add("on");
   actor.classList.remove("idle"); actor.classList.add("cheer");
   confetti.start();
-  Sound.speak(state.character, "felicidades", (MF_FR ? "Bravo !" : MF_PT ? "Parabéns!" : MF_EN ? "Congratulations!" : "¡Muchas felicidades!"), { pitch: Math.min(1.5, cfg.voice + 0.1), ...talkingOn(actor) });
+  Sound.speak(state.character, "felicidades", (MF_FR ? "Bravo !" : MF_PT ? "Parabéns!" : MF_EN ? "Congratulations!" : "¡Muchas felicidades!"), { pitch: Math.min(1.5, cfg.voice + 0.1), ...talkingOn(actor) }).then(() => { if (my !== runId) return; const m = mfMuyBien(state.character, true); Sound.speak(state.character, "muybien", m.text, { url: m.url, ...talkingOn(actor) }); });
   await wait(4000); if (my !== runId) return;
   actor.classList.remove("cheer"); actor.classList.add("idle");
   $("#end-actions").classList.add("on");
@@ -1988,3 +1988,5 @@ document.addEventListener("visibilitychange", () => { if (document.hidden) Sound
 </script>
 
 <script src="loky.js"></script>
+
+<script src="muybien.js"></script>

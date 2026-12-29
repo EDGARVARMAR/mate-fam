@@ -2251,6 +2251,7 @@ async function finishGame(my) {
   actor.classList.remove("idle"); actor.classList.add("cheer");
   confetti.start();
   tell((MF_FR ? "Bravo !" : (MF_PT ? "Parabéns!" : MF_EN ? "Congratulations!" : "¡Muchas felicidades!")), "felicidades")
+    .then(ok => { if (!ok || my !== runId) return false; const m = mfMuyBien(state.character); return tell(m.text, "felicidades", { clip: m.url }); })
     .then(ok => { if (ok && my === runId) tell((MF_FR ? "On rejoue ?" : (MF_PT ? "Vamos jogar de novo?" : MF_EN ? "Shall we play again?" : "¿Jugamos otra vez?")), "otra_vez"); });
   await wait(3500); if (my !== runId) return;
   actor.classList.remove("cheer"); actor.classList.add("idle");
@@ -2362,3 +2363,5 @@ if (window.MF_FR) for (const [sel, que, txt] of [["title", "text", "Compte jusqu
 </script>
 
 <script src="loky.js"></script>
+
+<script src="muybien.js"></script>
