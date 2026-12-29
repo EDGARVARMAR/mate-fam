@@ -1220,6 +1220,7 @@ const CHARACTER_3D = (() => {
           yaw, blink, mouth, lift,
         };
         opts.extra && opts.extra(P, { t, w, ch, tk, re, idle, s, c, ph: S.ph, look });
+        window.mfSuavizar?.(P, model);
         return P;
       },
     };
@@ -1990,3 +1991,5 @@ document.addEventListener("visibilitychange", () => { if (document.hidden) Sound
 <script src="loky.js"></script>
 
 <script src="muybien.js"></script>
+
+<script src="brazos.js"></script>

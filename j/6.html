@@ -1110,6 +1110,7 @@ const CHARACTER_3D = (() => {
           yaw, blink, mouth, lift,
         };
         opts.extra && opts.extra(P, { t, w, ch, tk, re, idle, s, c, ph: S.ph, look, dt, S, home: !!(this.root.parentElement && this.root.parentElement.id === "home-cast") });
+        window.mfSuavizar?.(P, model);
         // Brazos y manos pegados al cuerpo: los modelos son de una sola pieza y al levantar o doblar el brazo
         // se estiran la mano y la ropa. No se levantan ni doblan el codo; solo un balanceo corto al caminar.
         for (const k of ["armL", "armR"]) P[k] = [(P[k][0] || 0) * w * 0.3, 0, 0];
@@ -2125,3 +2126,5 @@ if (window.MF_FR) for (const [sel, que, txt] of [["title", "text", "Additionner 
 </script>
 
 <script src="canje6.js"></script>
+
+<script src="brazos.js"></script>
